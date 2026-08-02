@@ -2,6 +2,7 @@ import 'server-only';
 
 import { createAdminClient } from '@/lib/supabase/admin';
 import type { Profile } from '@/types/domain';
+import { toE164 } from '@/lib/sms/send';
 import type { NotificationChannel } from './log';
 
 export type Recipient = {
@@ -42,22 +43,37 @@ export async function recipientsForProperty(propertyId: string): Promise<Recipie
 }
 
 /**
- * Which channels a given person should be reached on.
+ * Which channels a given person should be reached on. Every caller asks this
+ * and nothing else decides — which is why the opt-out check lives here and not
+ * at each send site.
  *
- * Prompt 06 ships email only. Prompt 09 adds SMS here and nowhere else — the
- * callers ask for "the channels for this person" and don't care what exists.
+ * Preference first, then a hard fallback to whatever contact detail we
+ * actually have: no email on file → SMS; no mobile → email. Somebody who
+ * prefers texts but has no mobile still gets their report.
  *
- * The fallback rule is deliberate: preference first, then whatever contact
- * detail we actually have. Somebody who prefers texts but has no mobile still
- * gets the report.
+ * `sms_opt_out` is absolute. A profile that replied STOP is never texted
+ * again, whatever their preference says.
  */
 export function channelsFor(profile: Profile): NotificationChannel[] {
-  const hasEmail = Boolean(profile.email);
-  return hasEmail ? ['email'] : [];
+  const email = Boolean(profile.email);
+  const sms = Boolean(toE164(profile.phone)) && !profile.sms_opt_out;
+
+  const preferred: NotificationChannel | null =
+    profile.contact_pref === 'text' ? 'sms' : profile.contact_pref === 'email' ? 'email' : null;
+
+  // 'phone' means they'd rather we rang them — we still send the record, just
+  // without pretending a text is what they asked for.
+  if (preferred === 'sms' && sms) return ['sms'];
+  if (preferred === 'email' && email) return ['email'];
+
+  if (email) return ['email'];
+  if (sms) return ['sms'];
+  return [];
 }
 
 /** Why we sent nothing, in words a human can read in the admin log. */
 export function skipReason(profile: Profile): string {
-  if (!profile.email) return 'No email on file — call or text them instead.';
+  if (profile.sms_opt_out && !profile.email) return 'Texted STOP and has no email — ring them.';
+  if (!profile.email && !toE164(profile.phone)) return 'No email and no mobile on file — ring them.';
   return 'No usable channel.';
 }

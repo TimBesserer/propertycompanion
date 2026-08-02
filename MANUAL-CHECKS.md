@@ -214,3 +214,34 @@ Do this at 390px width, one-handed, with a stopwatch.
    0 cancellations.
 10. Sign in as Margaret and try `/admin`, `/admin/billing`, `/admin/dispatch` — all must bounce to
     `/portal`.
+
+## 12. SMS, replies and campaigns (prompt 09)
+
+**Before anything can send for real:** buy a Canadian **705** number in Twilio, complete A2P 10DLC
+brand + campaign registration, and point the number's inbound webhook at
+`https://<domain>/api/webhooks/twilio`. Until that clears, leave `SMS_DRY_RUN=true`.
+
+**Dry run first** (`SMS_DRY_RUN=true`)
+
+1. Run a dispatch. Watch the server log for `[sms:dry-run]` lines and confirm `notifications` rows
+   with status `dry_run`, one per owner, none for family members.
+2. Set one seeded client's `contact_pref` to `text` and blank their email → the report should resolve
+   to SMS. Blank the phone instead → it should fall back to email. Set `sms_opt_out = true` → they
+   must get **nothing** on SMS.
+3. Press the storm button twice. The second press must add no new notification rows.
+
+**Live** (`SMS_DRY_RUN=false`, real number)
+
+4. Mark a visit done → the report SMS arrives with a working `/portal/visits/{id}` link.
+5. Text back "thank you" → it appears under Replies on `/admin/campaigns` and a staff email arrives.
+   Nothing is auto-replied.
+6. Text **STOP** → `profiles.sms_opt_out` becomes true, Twilio confirms the opt-out, and the next
+   report sends nothing on SMS. Text **START** → it clears.
+7. Point the webhook at the wrong URL and confirm signature validation returns 403.
+
+**Campaigns**
+
+8. `/admin/campaigns` → the review ask lists only members with 3+ completed visits; everyone else
+   shows a reason and is un-tickable.
+9. Clear the Google review link → the review campaign refuses to send and says why.
+10. Send to one member, then try again → reports "already had this one" and sends nothing.

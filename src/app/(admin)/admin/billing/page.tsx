@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { Button } from '@/components/ui/Button';
 import { GenerateInvoicesButton } from '@/components/admin/GenerateInvoicesButton';
 import { markInvoicePaid, voidInvoice } from '@/lib/actions/billing';
+import { sendPaymentNudge } from '@/lib/actions/campaigns';
 import { previousPeriodLabel } from '@/lib/billing/period';
 import { formatCents } from '@/lib/money';
 import type { InvoiceStatus } from '@/types/domain';
@@ -110,6 +111,14 @@ export default async function AdminBillingPage() {
                           <input type="hidden" name="invoiceId" value={invoice.id} />
                           <Button type="submit">Mark paid</Button>
                         </form>
+                        {invoice.method === 'etransfer' ? (
+                          <form action={sendPaymentNudge}>
+                            <input type="hidden" name="invoiceId" value={invoice.id} />
+                            <Button type="submit" variant="ghost">
+                              Send a gentle reminder
+                            </Button>
+                          </form>
+                        ) : null}
                         <form action={voidInvoice}>
                           <input type="hidden" name="invoiceId" value={invoice.id} />
                           <Button type="submit" variant="ghost">

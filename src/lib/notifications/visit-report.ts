@@ -4,8 +4,10 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email/send';
 import { VisitReport, visitReportText } from '@/lib/email/templates/VisitReport';
 import { formatVisitDate, formatVisitTime, visitLabel, visitSummary } from '@/lib/visit-labels';
+import { sendSms, toE164 } from '@/lib/sms/send';
 import { alreadySent, logNotification } from './log';
 import { channelsFor, recipientsForProperty, skipReason } from './recipients';
+import { visitReportSms } from './messages';
 
 export type VisitReportOutcome = { sent: number; skipped: number; failed: number };
 
@@ -115,6 +117,32 @@ export async function sendVisitReport(visitId: string): Promise<VisitReportOutco
           sent_at: result.error ? null : new Date().toISOString(),
           dedupe_key: dedupeKey,
           payload: { headline, address: property.address, photoCount },
+        });
+      }
+
+      if (channel === 'sms') {
+        const to = toE164(recipient.profile.phone);
+        if (!to) continue;
+
+        const body = visitReportSms(property.address, note, visitUrl);
+        const result = await sendSms({ to, body });
+
+        if (result.error) outcome.failed += 1;
+        else outcome.sent += 1;
+
+        await logNotification({
+          visit_id: visit.id,
+          property_id: property.id,
+          profile_id: recipient.profile.id,
+          kind: 'visit_report',
+          channel: 'sms',
+          status: result.error ? 'failed' : result.dryRun ? 'dry_run' : 'sent',
+          recipient: to,
+          provider_id: result.id,
+          error: result.error ?? null,
+          sent_at: result.error ? null : new Date().toISOString(),
+          dedupe_key: dedupeKey,
+          payload: { body },
         });
       }
     }

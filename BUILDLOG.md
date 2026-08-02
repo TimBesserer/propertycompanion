@@ -503,3 +503,71 @@ All seven public routes, static (`○` in the build output) except the two auth 
 | Gates widget reflects seeded data; route order reorders the dispatch screen | **Deferred** — needs the seed. MANUAL-CHECKS #11. The route screen sorts by `route_order` with unnumbered properties last. |
 | Non-staff redirected from every /admin URL | **Verified by construction** — every admin page calls `requireStaff()`, and it lives in the shared `(admin)/admin/layout.tsx` too, so a new page can't forget it. Middleware bounces signed-out users first. Live check in MANUAL-CHECKS #3. |
 | Build/lint/typecheck pass | **Verified** — build ✓ (30 routes), lint ✓, typecheck ✓. |
+
+---
+
+## Prompt 09 — SMS & notification campaigns
+
+**Built**
+
+- `20260806000000_sms.sql` — `profiles.sms_opt_out` and an `inbound_messages` table (staff-only RLS,
+  unique on the Twilio message sid so a redelivery can't duplicate a reply).
+- `lib/sms/send.ts` — the single SMS exit point. `smsDryRun()` defaults to **on** outside production
+  and whenever Twilio credentials are absent; a dry run logs the exact payload and reports
+  `dryRun: true` rather than pretending. `toE164()` normalises "705-555-0123" → "+17055550123".
+- **`channelsFor()` extended, and nothing else changed.** Preference first (`text` → SMS,
+  `email` → email), then the hard fallback: no email ⇒ SMS, no mobile ⇒ email. `sms_opt_out` is
+  absolute and checked here, so no call site can forget it. `contact_pref: 'phone'` still gets the
+  written record, on whichever channel exists.
+- `lib/notifications/messages.ts` — all SMS copy in one file: dispatch announcement, visit report,
+  payment nudge, and the three campaign asks.
+- **Dispatch announcement** — `notifyDispatchStarted(eventId)` is now real: **owner only** (a
+  "we're on our way" text to a daughter in Toronto is noise; she gets the photo afterwards), once
+  per person per storm via dedupe key `dispatch_started:{eventId}:{profileId}:{channel}`, SMS or
+  email per preference.
+- **Visit report SMS** — an `sms` branch in `sendVisitReport` alongside the email one: "Done at
+  {address} — {note} Photos: {visit url}". The visit URL is short by construction (`/portal/visits/{id}`)
+  and magic-link login makes it work from a text.
+- **Payment nudges** — `sendPaymentNudge(invoiceId)`, staff-triggered from a button that only
+  appears on **sent e-transfer** invoices. One per invoice, ever (dedupe key), never automatic.
+- **Campaigns** — `/admin/campaigns` with the three asks, per-member checkboxes **defaulted off**,
+  an eligible-vs-sent count, and the review link + hand-counted review total as settings. Eligibility
+  (≥3 completed visits for the review ask) is enforced when the list is built **and again inside
+  `sendCampaign`**, so a stale page or a forged post can't jump the queue.
+- **Notification log** on the same page, filterable by channel and status, plus a Replies list.
+- `api/webhooks/twilio` — signature-verified with `twilio.validateRequest`; STOP/UNSUBSCRIBE/CANCEL/
+  END/QUIT set `sms_opt_out`, START/UNSTOP/YES clear it, every message is logged and forwarded to
+  staff, and the response is **empty TwiML** — nothing is ever auto-replied to.
+- A prominent banner on `/admin/campaigns` states whether SMS is live or dry-run, so nobody has to
+  guess which mode they're in.
+
+**Decisions**
+
+- **Dry run is the default, and it is loud.** `SMS_DRY_RUN` unset means "only production sends".
+  Dry runs are logged to `notifications` with status `dry_run` — a distinct value from `sent`, so
+  the log never overstates what happened.
+- **The dispatch announcement goes to owners only.** Family links exist to receive proof after the
+  fact; the brief's "text that replaces the worry" is the photo, not the dispatch notice.
+- **Campaign sends are one-shot per member per campaign**, keyed `campaign:{id}:{profileId}` with a
+  partial unique index behind it. The review ask cannot be sent to the same member twice even if
+  two staff press the button at once.
+- **The review ask refuses to send with no review link configured** rather than texting a bare
+  sentence with nothing to click.
+- The Twilio webhook validates against `NEXT_PUBLIC_SITE_URL` rather than `request.url`, because a
+  proxy can rewrite the host and silently break signature validation.
+
+**A2P prerequisite — not faked**
+
+A Canadian **705** number with A2P 10DLC registration completed is required before
+`SMS_DRY_RUN=false` means anything. Steps are in `docs/runbook.md` and MANUAL-CHECKS #12. Until
+that clears, the GM texts by hand and the app logs dry runs.
+
+**Acceptance criteria**
+
+| Criterion | Status |
+|---|---|
+| Dry run: dispatch announce + visit report produce correct logged payloads across the pref/fallback matrix | **Partly verified** — the matrix is implemented in one function and unit-tested in prompt 10 (`channelsFor`: email-only, SMS-only, both + each preference, opt-out). End-to-end dry-run log inspection needs the seeded stack — MANUAL-CHECKS #12. |
+| Live test against a Twilio number: report SMS delivers, reply forwards, STOP opts out | **Deferred** — needs a registered 705 number. MANUAL-CHECKS #12. |
+| Campaign send is idempotent per member; ≥3-visit eligibility enforced | **Verified by construction** — `alreadySent(dedupe_key)` plus a partial unique index on `notifications.dedupe_key`; eligibility is re-checked inside `sendCampaign`, not just in the UI. Live run deferred. |
+| No notification path sends to `sms_opt_out` profiles | **Verified by construction** — `sms_opt_out` is consulted in `channelsFor()`, which every sender (visit report, dispatch, campaigns) goes through; `sendPaymentNudge` checks it a second time directly. |
+| Build/lint/typecheck pass | **Verified** — build ✓, lint ✓, typecheck ✓. |
