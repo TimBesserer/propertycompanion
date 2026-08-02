@@ -403,7 +403,7 @@ async function main() {
   ];
 
   for (const lead of leadSpecs) {
-    const { data: existing } = await db.from('leads').select('id').eq('address', lead.address).maybeSingle();
+    const { data: existing } = await db.from('leads').select('id').eq('address', lead.address ?? '').maybeSingle();
     if (existing) await db.from('leads').update(lead).eq('id', existing.id);
     else await db.from('leads').insert(lead);
   }

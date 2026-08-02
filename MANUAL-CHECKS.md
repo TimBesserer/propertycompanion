@@ -92,3 +92,23 @@ routes and expect zero critical/serious.
 
 Also eyeball at 200% zoom and 320px width: the header phone button must stay visible without
 scrolling on every page.
+
+## 6. Booking flow end to end (prompt 04)
+
+Needs Supabase + `RESEND_API_KEY` in `.env.local`.
+
+1. `/reserve?tier=seasons_plus` → the "What do you need?" select is preselected to **Seasons+**.
+2. Choose *A membership for my parents' home* → the parents' address block appears.
+3. Submit with a bad phone (`123`) → inline error, **no row in `leads`**.
+4. Submit properly → warm success state; a row appears in `leads`; a
+   `New founding-spot request — …` email arrives at `STAFF_NOTIFY_EMAIL` with a tappable number.
+5. Submit six times in ten minutes from one IP → the sixth is rate-limited.
+6. `/admin/leads` → the lead is at the top, chip reads NEW, badge in the nav shows the count.
+7. Expand it → **Won — make them a member** → adjust the price → create. Check in Supabase:
+   a `profiles` row, a `properties` row, and a `memberships` row with `status = 'pending'` and
+   **no** `stripe_subscription_id`.
+8. Turn on waitlist mode → reload `/reserve` **without redeploying**: heading becomes
+   "Join the spring waitlist", button becomes "Put me on the spring list", and a new lead is stored
+   with `service_interest = 'waitlist:…'`.
+9. `/contact` → send a message → it lands in `leads` with `service_interest = 'contact'` and no
+   address.

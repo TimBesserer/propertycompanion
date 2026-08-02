@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import { PhoneLink } from '@/components/ui/PhoneLink';
+import { ReserveForm } from '@/components/marketing/ReserveForm';
 import { COPY, PILOT } from '@/lib/constants';
+import { isWaitlistMode } from '@/lib/settings';
+import { SERVICE_OPTIONS, type ServiceValue } from '@/lib/schemas/lead-options';
 
 export const metadata: Metadata = {
   title: 'Reserve a founding spot',
@@ -9,23 +12,45 @@ export const metadata: Metadata = {
   alternates: { canonical: '/reserve' },
 };
 
-export default function ReservePage() {
+// Waitlist mode is a setting staff flip from /admin/leads; the copy has to
+// follow it without a deploy, so this page renders per request.
+export const dynamic = 'force-dynamic';
+
+function toService(tier: string | undefined): ServiceValue {
+  const match = SERVICE_OPTIONS.find((o) => o.value === tier);
+  return match?.value ?? 'not_sure';
+}
+
+export default async function ReservePage({ searchParams }: { searchParams: Promise<{ tier?: string }> }) {
+  const { tier } = await searchParams;
+  const waitlist = await isWaitlistMode();
+
   return (
     <div className="py-12">
       <div className="container-pc max-w-3xl">
-        <h1 className="text-4xl">Reserve one of the {PILOT.memberCap} founding spots</h1>
-        <p className="mt-5 text-lg">
-          Tell us where the property is and what you need. We’ll take a quick look at it, confirm your price, and call
-          you back — usually within the hour. Nothing is charged today. {COPY.monthlyLine}
-        </p>
+        <h1 className="text-4xl">
+          {waitlist ? 'Join the spring waitlist' : `Reserve one of the ${PILOT.memberCap} founding spots`}
+        </h1>
 
-        {/* The reservation form lands here in prompt 04. */}
-        <div className="mt-8 rounded-card border border-line bg-white p-7">
-          <p>
-            Rather do it on the phone? Most people do. Call or text <PhoneLink showHours /> and we’ll sort it out in five
-            minutes.
+        {waitlist ? (
+          <p className="mt-5 text-lg">
+            {COPY.waitlistLine} Leave us your details and you’ll be at the top of the list when we open memberships
+            again — before we advertise anywhere.
           </p>
+        ) : (
+          <p className="mt-5 text-lg">
+            Tell us where the property is and what you need. We’ll take a quick look at it, confirm your price, and call
+            you back — usually within the hour. Nothing is charged today. {COPY.monthlyLine}
+          </p>
+        )}
+
+        <div className="mt-8">
+          <ReserveForm defaultService={toService(tier)} waitlist={waitlist} />
         </div>
+
+        <p className="mt-8 text-center text-slate">
+          Rather do it on the phone? Most people do. <PhoneLink showHours />
+        </p>
       </div>
     </div>
   );

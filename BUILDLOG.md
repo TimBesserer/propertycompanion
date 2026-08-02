@@ -191,3 +191,61 @@ All seven public routes, static (`○` in the build output) except the two auth 
 | No prepay language; "billed monthly, never a season ahead" on home, memberships, footer | **Verified** — `grep "season ahead"` returns 9 hits, all negations; the phrase appears in the home founding banner + trust pillar, the memberships founding block, and `COPY.trustStrip` in the footer. `grep -niE "prepay\|pay up front\|annual plan"` returns 4 hits, all of them denials. |
 | Every displayed price carries "+ HST" from a shared formatter | **Verified** — `grep '\$[0-9]'` across `src/app` and `src/components` returns **nothing**: every price renders through `formatMonthly`, `formatMonthlyRange`, `formatWithTaxSuffix` or `formatCents`, all in `lib/money.ts`. |
 | Build/lint/typecheck pass | **Verified** — build ✓ (19 routes), lint ✓, typecheck ✓. |
+
+---
+
+## Prompt 04 — Booking / reservation flow
+
+**Built**
+
+- `20260802000000_settings.sql` — `settings` key/value table (staff-only RLS, no anon grant) seeded
+  with `waitlist_mode`, `google_review_url`, `google_review_count`, `etransfer_email`. Also drops
+  `NOT NULL` from `leads.address`, because a contact-page message has no address.
+- `lib/schemas/lead.ts` (Zod, shared client↔server) + `lib/schemas/lead-options.ts` (option lists
+  and `serviceLabel`, Zod-free so the client bundle doesn't carry a validator it never runs).
+- `lib/actions/leads.ts` — `submitReservation` and `submitContactMessage`: honeypot, Zod parse,
+  in-memory rate limit (5 per 10 minutes per IP), insert through the **service-role** client because
+  `leads` has no public grant, then the staff email. A failed email never loses the lead.
+- `lib/rate-limit.ts` — sliding window in a Map, with a sweep. No CAPTCHA anywhere.
+- `lib/email/send.ts` — the single exit point for email. No `RESEND_API_KEY` ⇒ dry run: logs the
+  payload, returns `{ dryRun: true }`, never throws. `lib/email/components/EmailShell.tsx` gives
+  every message the navy header and the phone number in the footer.
+- `lib/email/templates/LeadNotification.tsx` + `leadNotificationText()` — phone-screen layout, the
+  lead's number as a one-tap `tel:` link, subject
+  `New founding-spot request — {name} ({service})`.
+- `/reserve` — the full form (name, phone, optional email, address, area, need, heard-from, notes),
+  tier preselected from `?tier=`, and a revealed "your parents' address / best way to reach them"
+  block when *for my parents' home* is chosen. Warm success state with the three next steps and the
+  phone number; failure state apologises and shows the number big.
+- `/contact` — the same pipeline, `service_interest = 'contact'`.
+- `/admin/leads` — newest first, status chips, `open` by default on new leads, one-tap Call/Text/
+  Email, five status buttons, editable notes, and the **Won → make them a member** convert form
+  (profile + property + `pending` membership, tier and price prefilled from the tier defaults but
+  every field editable). Stat row: new / won / members vs the 25 cap, with the "Route is full —
+  start the spring waitlist" banner at the cap. Waitlist toggle flips `/reserve` copy immediately.
+- `components/admin/AdminNav.tsx` + admin layout: staff nav with the `{n} new leads` badge, sign-out.
+
+**Decisions**
+
+- **Leads are inserted with the service role, not a public grant.** The public form is anonymous, so
+  either `anon` gets INSERT on `leads` or the write goes through a server action holding the service
+  key. The second is the only one that keeps `anon` at zero privileges — which is what prompt 02's
+  RLS promises and what prompt 10 will test.
+- **Waitlist mode is read server-side per request** (`export const dynamic = 'force-dynamic'` on
+  `/reserve`) rather than baked at build time, so the toggle really does work without a deploy.
+- **The parents' block rides in `notes`,** not new columns. Quoting is human — the GM reads the note.
+- `settings` is read through the service role rather than granting `anon` SELECT, so the marketing
+  site can honour waitlist mode without opening a table to the public internet.
+- Splitting `lead-options.ts` out of `lead.ts` cut `/reserve` from 17.8 kB to **4.55 kB** of page JS:
+  importing the Zod schema module into a Client Component had been bundling Zod itself.
+
+**Acceptance criteria**
+
+| Criterion | Status |
+|---|---|
+| Form creates a lead, sends the staff email, shows the warm success state; invalid input never reaches the DB | **Partly verified** — validation, honeypot and the "invalid never reaches the DB" ordering are verified by reading the action (Zod parses before any DB call) and are covered by unit tests in prompt 10. The actual insert + Resend delivery is **deferred** (MANUAL-CHECKS #6). |
+| Anon cannot read/write leads through supabase-js | **Deferred** — enforced by `revoke all on public.leads from anon`; verification is MANUAL-CHECKS #4. |
+| Lead → Won → client + property + pending membership | **Deferred** — MANUAL-CHECKS #6. Code path verified by compilation; the membership is created with `status: 'pending'` and no Stripe call. |
+| Waitlist toggle flips /reserve copy without a deploy | **Verified by construction** — `/reserve` is `force-dynamic` and reads `settings.waitlist_mode` per request; the toggle `revalidatePath`s `/reserve`. Live click-through is MANUAL-CHECKS #6. |
+| Contact-page form uses the same pipeline | **Verified** — `/contact` renders `ContactForm`, which calls `submitContactMessage` in the same module as `submitReservation`, inserting into the same `leads` table. |
+| Build/lint/typecheck pass | **Verified** — build ✓ (18 routes), lint ✓, typecheck ✓. |

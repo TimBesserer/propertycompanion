@@ -357,7 +357,7 @@ export type Database = {
           name: string;
           phone: string;
           email: string | null;
-          address: string;
+          address: string | null;
           area: string | null;
           service_interest: string | null;
           heard_from: string | null;
@@ -372,7 +372,7 @@ export type Database = {
           name: string;
           phone: string;
           email?: string | null;
-          address: string;
+          address?: string | null;
           area?: string | null;
           service_interest?: string | null;
           heard_from?: string | null;
@@ -387,7 +387,7 @@ export type Database = {
           name?: string;
           phone?: string;
           email?: string | null;
-          address?: string;
+          address?: string | null;
           area?: string | null;
           service_interest?: string | null;
           heard_from?: string | null;

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { PhoneButton, PhoneLink } from '@/components/ui/PhoneLink';
+import { ContactForm } from '@/components/marketing/ContactForm';
 import { BUSINESS } from '@/lib/constants';
 
 export const metadata: Metadata = {
@@ -53,19 +54,12 @@ export default function ContactPage() {
           <p className="mt-2">
             Leave your name, your number and what you need. We’ll call you back — usually within the hour.
           </p>
-          {/* The message form is wired to the shared lead pipeline in prompt 04. */}
-          <ContactFormSlot />
+          <ContactForm />
+          <p className="mt-5 text-slate">
+            Or just <PhoneLink /> — that always works.
+          </p>
         </section>
       </div>
     </div>
-  );
-}
-
-/** Replaced by the real form in prompt 04; keeps the page complete in the meantime. */
-function ContactFormSlot() {
-  return (
-    <p className="mt-4 text-slate">
-      Or just <PhoneLink /> — that always works.
-    </p>
   );
 }
