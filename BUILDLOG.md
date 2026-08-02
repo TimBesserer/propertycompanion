@@ -378,3 +378,72 @@ All seven public routes, static (`○` in the build output) except the two auth 
 | **EXIF GPS is stripped from stored files** | **Verified** — ran the exact pipeline from `lib/actions/photos.ts` against a JPEG built with `withExif({ GPS: … })`: `BEFORE exif bytes: 230` → `AFTER exif bytes: 0`, resized 2400×1800 → 1600×1200. |
 | Before/after pair renders side by side and labelled | **Verified** — `PhotoGallery` pairs `before[i]` with `after[i]` into a `sm:grid-cols-2` figure with "Before"/"After" headings; the seeded eavestrough visit has exactly that pair. Visual confirmation in MANUAL-CHECKS #9. |
 | Build/lint/typecheck pass | **Verified** — build ✓, lint ✓, typecheck ✓. |
+
+---
+
+## Prompt 07 — Payments (Stripe + e-transfer)
+
+**Built**
+
+- `20260805000000_stripe.sql` — `stripe_refs` (our key → Stripe id, makes setup idempotent) and
+  `stripe_events` (processed event ids, makes replays no-ops). Staff may read; **neither table has an
+  insert or update policy** — only the service role writes them.
+- `scripts/stripe-setup.ts` — idempotent: four Products (three tiers + "Add-on services") and a 13%
+  Ontario HST tax rate (jurisdiction CA-ON, not inclusive), all recorded in `stripe_refs`. Warns if
+  the account default currency is not CAD. Prints the `STRIPE_HST_TAX_RATE_ID` to set.
+- `lib/billing/period.ts` — `periodLabel`, `previousPeriodLabel`, and `firstOfNextMonthUnix()`,
+  which is the mechanical no-prepay guarantee.
+- `lib/actions/billing.ts` —
+  - `attachCardBilling`: Customer, a **per-membership monthly Price**, then a Subscription with
+    `billing_cycle_anchor` = first of next month, `proration_behavior: none`, HST as a tax rate on
+    the item. Then a Stripe-hosted **setup-mode Checkout** link, emailed to the member so the kid in
+    Toronto can complete it.
+  - `attachEtransferBilling`: no Stripe objects at all.
+  - `resendSetupLink`, `openBillingPortal` (client-facing, RLS-scoped).
+  - `generateEtransferInvoices`: one `sent` invoice per active e-transfer member per period,
+    idempotent on (property, period), sweeping in any `done` add-on jobs as extra lines, with
+    subtotal / HST / total all stored.
+  - `markInvoicePaid` (fires the receipt), `voidInvoice`, `invoiceAddOnJob`.
+- `lib/billing/receipts.ts` — `sendReceipt`, `notifyStaffPlain`, `getEtransferEmail` as plain server
+  functions.
+- `api/webhooks/stripe` — signature-verified, idempotent via `stripe_events`, handling
+  `invoice.paid`, `invoice.payment_failed`, `customer.subscription.updated/deleted` and
+  `checkout.session.completed`.
+- Emails: `Receipt` (subtotal / HST / total, "Paid — {period}. Thank you.") and `PaymentFailed`
+  ("no rush", update-card button, e-transfer address, phone number).
+- Portal billing gained the "Update the card" button (Stripe billing portal), the card-saved
+  confirmation, and e-transfer instructions with the address and "we mark it received within a day".
+- `/admin/billing` — outstanding vs collected, card vs e-transfer counts, a flag for active members
+  with no billing method, the generate-invoices button, and one-tap Mark paid / Void per row.
+
+**Decisions**
+
+- **Add-ons for card members become a pending invoice item, not an immediate charge.** The prompt
+  said pick one and document it: a mid-month surprise debit is exactly what this business promises
+  not to do, so the add-on rides the next monthly invoice. E-transfer add-ons are swept into the
+  next generated invoice as a line.
+- **`checkout.session.completed` is handled even though the prompt did not list it.** Without it the
+  card collected by the setup link never becomes the customer's default payment method, and the
+  subscription would have nothing to charge on the 1st. It sets both the customer default and the
+  subscription default.
+- **`customer.subscription.updated` only syncs cancellation.** `past_due` and `unpaid` deliberately
+  do not touch membership status: never suspend service automatically, that is a phone call.
+- **Receipt and staff-notify helpers live outside the `'use server'` module.** Every export of an
+  actions file is a callable endpoint, and "send the receipt for this invoice id" should not be
+  triggerable from a browser with a guessed id. They moved to `lib/billing/receipts.ts`.
+- A failed webhook handler **deletes its `stripe_events` row** before returning 500, so Stripe's
+  retry is not silently swallowed by the idempotency guard.
+- No recurring price is created by the setup script — founding rates vary per member (Cottage Watch
+  is a range), so prices are minted at attach time. All of them monthly.
+
+**Acceptance criteria**
+
+| Criterion | Status |
+|---|---|
+| Stripe test clock: card membership produces a paid invoice row + receipt; failed payment produces staff and client emails, no service change | **Deferred** — needs Stripe test keys. MANUAL-CHECKS #10. The no-service-change rule is verifiable by reading the webhook: no handler writes `memberships.status` except on canceled/deleted. |
+| E-transfer month-generate + mark-paid works; ledger shows both rails uniformly | **Partly verified** — both rails write the same invoice shape (amount/tax/total/method) and `/admin/billing` renders them from one list. Live run deferred. |
+| Add-on job to invoice on both rails | **Partly verified** — `invoiceAddOnJob` branches on billing method; the e-transfer branch is exercised by `generateEtransferInvoices`. Live run deferred. |
+| **Grep/audit confirms no non-monthly price or prepay path** | **Verified** — `grep -rn "interval" src/ scripts/` returns exactly one code occurrence, `recurring: { interval: 'month' }`; every other hit is a comment. A search for year/week/day intervals and "annual" returns only the comment stating there is no annual shape. |
+| **Invoices show subtotal, 13% HST line and correct total (Seasons: $145.00 + $18.85 = $163.85)** | **Verified** — ran the `breakdown()` arithmetic over the real prices: 145.00 + 18.85 = **163.85**, 199.00 + 25.87 = 224.87, 95.00 + 12.35 = 107.35, 135.00 + 17.55 = 152.55, handyman 75.00 + 9.75 = 84.75. Both rails store amount/tax/total and both the portal and admin render all three. |
+| Family-role users still see no billing data anywhere | **Verified** — unchanged from prompt 05: no Billing tab, `notFound()` on `/portal/billing`, and RLS returns nothing on memberships or invoices for a family profile. |
+| Build/lint/typecheck pass | **Verified** — build ✓, lint ✓, typecheck ✓. |

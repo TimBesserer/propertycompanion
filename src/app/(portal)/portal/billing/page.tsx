@@ -6,6 +6,8 @@ import { getVisibleProperties, pickProperty, isFamily } from '@/lib/portal';
 import { PropertySelector } from '@/components/portal/PropertySelector';
 import { NoPropertyYet } from '@/components/portal/EmptyPortal';
 import { CancelRequestForm } from '@/components/portal/CancelRequestForm';
+import { UpdateCardButton } from '@/components/portal/UpdateCardButton';
+import { getEtransferEmail } from '@/lib/billing/receipts';
 import { PhoneLink } from '@/components/ui/PhoneLink';
 import { formatCents, formatMonthly } from '@/lib/money';
 import { getTier, type TierId } from '@/lib/constants';
@@ -21,13 +23,19 @@ const STATUS_LABELS: Record<InvoiceStatus, string> = {
   void: 'Cancelled',
 };
 
-export default async function BillingPage({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
+export default async function BillingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ p?: string; card?: string }>;
+}) {
   const profile = await requireProfile();
 
   // Family members have no billing page — not in the nav, and not by URL either.
   if (isFamily(profile)) notFound();
 
-  const { p } = await searchParams;
+  const { p, card } = await searchParams;
+  const cardSaved = card === 'saved';
+  const etransferEmail = await getEtransferEmail();
   const properties = await getVisibleProperties();
   const property = pickProperty(properties, p);
   if (!property) return <NoPropertyYet />;
@@ -75,6 +83,33 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
                 : 'We haven’t set up your payment method yet — we’ll sort that out on the phone.'}
           </p>
           <p className="mt-1 text-slate">Never a season ahead. You only ever pay for work already done.</p>
+
+          {cardSaved ? (
+            <p className="mt-4 rounded-card border-2 border-amber bg-amber-lt p-4 text-lg" role="status">
+              That’s your card saved. Nothing has been charged — your first payment comes on the first of next month,
+              for work already done.
+            </p>
+          ) : null}
+
+          {membership.billing_method === 'card' && membership.stripe_customer_id ? (
+            <div className="mt-5">
+              <UpdateCardButton membershipId={membership.id} />
+            </div>
+          ) : null}
+
+          {membership.billing_method === 'etransfer' ? (
+            <div className="mt-5 rounded-card bg-amber-lt p-5">
+              <h3 className="font-sans text-lg font-bold text-navy">How to pay</h3>
+              <p className="mt-2">
+                Send an e-transfer to <strong>{etransferEmail}</strong> for the amount on your invoice. No password or
+                security question needed — it deposits automatically.
+              </p>
+              <p className="mt-2">We mark it received within a day, and you’ll get a receipt by email.</p>
+              <p className="mt-2 text-slate">
+                Rather pay by cheque or over the phone? <PhoneLink /> — that’s fine too.
+              </p>
+            </div>
+          ) : null}
         </section>
       ) : (
         <section className="rounded-card border border-line bg-white p-6">

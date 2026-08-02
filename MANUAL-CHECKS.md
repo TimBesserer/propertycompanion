@@ -159,3 +159,38 @@ Sign in as each seeded user in turn.
    closes it.
 10. As Doug, open Margaret's visit URL directly → 404.
 11. Copy a signed photo URL, wait an hour, reload → it must be dead.
+
+## 10. Payments, both rails (prompt 07)
+
+Needs Stripe **test** keys and `stripe listen --forward-to localhost:3000/api/webhooks/stripe`.
+
+```bash
+npm run stripe:setup        # then copy STRIPE_HST_TAX_RATE_ID into .env.local
+```
+
+**Card rail**
+
+1. `/admin/billing`, open a member, attach card billing. Confirm in Stripe: one Product per tier, a
+   new Price with a monthly recurring interval, and a Subscription whose billing cycle anchor is the
+   **1st of next month** with the 13% HST rate on the item.
+2. Complete the emailed setup link with `4242 4242 4242 4242`. Confirm the customer's default
+   payment method gets set — that is the `checkout.session.completed` handler doing its job.
+3. Advance a Stripe **test clock** past the anchor, or trigger an invoice by hand. Expect an
+   `invoices` row with status paid, the HST in `tax_cents`, and a receipt email whose total matches
+   Stripe's.
+4. Force a decline with `4000 0000 0000 0341`. Expect a staff email, a warm client email, and
+   **`memberships.status` unchanged** — check that explicitly.
+5. Replay any event from the Stripe CLI. The second delivery must be a no-op.
+
+**E-transfer rail**
+
+6. `/admin/billing`, press *Generate this month's e-transfer invoices* twice. The second run must
+   report that the invoices already existed.
+7. Confirm a Seasons e-transfer member's invoice reads **$145.00 + $18.85 HST = $163.85**.
+8. Mark it paid. The member gets the receipt and the portal shows Paid.
+
+**Add-ons**
+
+9. Log an add-on for a card member, press "Invoice it", and confirm a **pending invoice item** on the
+   customer rather than a separate charge. It should appear on the next monthly invoice.
+10. Log one for an e-transfer member, generate the month, and confirm it appears as an extra line.
