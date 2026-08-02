@@ -249,3 +249,68 @@ All seven public routes, static (`○` in the build output) except the two auth 
 | Waitlist toggle flips /reserve copy without a deploy | **Verified by construction** — `/reserve` is `force-dynamic` and reads `settings.waitlist_mode` per request; the toggle `revalidatePath`s `/reserve`. Live click-through is MANUAL-CHECKS #6. |
 | Contact-page form uses the same pipeline | **Verified** — `/contact` renders `ContactForm`, which calls `submitContactMessage` in the same module as `submitReservation`, inserting into the same `leads` table. |
 | Build/lint/typecheck pass | **Verified** — build ✓ (18 routes), lint ✓, typecheck ✓. |
+
+---
+
+## Prompt 05 — Client portal
+
+**Built**
+
+- `20260803000000_cancel_requests.sql` — `cancel_requests` (staff manage; client may SELECT own and
+  INSERT for a property they own). "Cancel anytime" now has a table behind it.
+- Portal layout: brand header, sign-out, and `PortalNav` — a **fixed bottom tab bar on phones**,
+  a top row on desktop, 60px targets, always labelled. Family-role users get three tabs (Home,
+  Visits, Help); clients get five. Footer on every page: "Rather talk? Call or text …, 7am–9pm."
+- **`/portal`** — greeting by first name, property address, property selector when there's more than
+  one, "Latest visit" card (date, plain-language note, cover thumbnail, link), "What's next" card
+  (next scheduled visit, else "We come automatically whenever 5 cm falls — no need to call."), and
+  the membership summary with the founding badge and the cancel-anytime line. The membership card is
+  not rendered for family users **and its query isn't even issued**.
+- **`/portal/visits`** — reverse-chronological timeline grouped by month, each entry showing plain
+  type label, `client_visible_note`, a thumbnail strip and a photo count. Warm empty state for
+  pre-first-visit members.
+- **`/portal/visits/[id]`** — date, summary, full-width photos with captions (the lightbox and
+  before/after pairing land in prompt 06).
+- **`/portal/billing`** — membership + price + founding badge, billing method in plain words, invoice
+  history with the HST line spelled out, and the honest **"Need to stop or pause?"** block:
+  one `CancelRequestForm`, optional reason, no retention flow, phone number beside the button. Emails
+  staff on submit.
+- **`/portal/family`** — explains the share ("They'll see the photo after every visit — never your
+  billing"), lists links with status, invite-by-email form, and a revoke that confirms once.
+- **`/portal/help`** — the member-relevant FAQ subset, the number at 4xl, and a note about how
+  magic links behave.
+- `lib/portal.ts` (`getVisibleProperties`, `pickProperty`, `activateFamilyInvites`, `isFamily`),
+  `lib/visit-labels.ts` (type → plain language, statuses, America/Toronto date formatting in one
+  place), `lib/photos.ts` (RLS-checked read, then batch-signed 1-hour URLs).
+- `portal/error.tsx` and `portal/not-found.tsx` — both carry the phone number.
+- Email templates: `FamilyInvite` ("{client} wants you to see the visit reports for {address}") and
+  `StaffNote` for internal alerts.
+
+**Decisions**
+
+- **`lib/photos.ts` landed here rather than in prompt 06**, because the home card and the timeline
+  need thumbnails and there was no honest way to render them without the signed-URL path. Prompt 06
+  adds upload, EXIF stripping and the gallery on top of it. The security shape is already right:
+  read through the user client (RLS), sign with the service role, never emit a storage path.
+- **Family invites activate on first portal render**, not in the auth callback: `activateFamilyInvites`
+  matches `invited` links by email, sets `family_id`, flips them to `active`, and promotes the
+  profile to `family` **only if they own no property** — a client whose sibling invited them stays a
+  client and keeps their own billing.
+- **Family exclusion is enforced three ways**: the nav omits Billing and Family, the pages call
+  `notFound()` for family role (so a typed URL fails), and RLS returns nothing for
+  `memberships`/`invoices` anyway. Any one of the three would do; all three is the point.
+- `<img>` with an eslint-disable rather than `next/image` for photos: these are 1-hour signed URLs
+  that change every request, so the image optimiser would cache-miss every time and re-fetch a
+  private object through our own server.
+- Photos for the whole timeline are fetched in **two round trips** (one RLS select, one batch of
+  signed URLs), not one per visit.
+
+**Acceptance criteria**
+
+| Criterion | Status |
+|---|---|
+| Seeded client sees home/timeline/membership; family sees visits but no billing or family pages (nav and direct URL) | **Partly verified** — role branching, `notFound()` guards and the omitted queries are verified by reading the code and by compilation. Live confirmation with the seeded users is MANUAL-CHECKS #7. |
+| Invite → email → signup → family sees the property's visits, end to end | **Deferred** — needs Supabase + Resend. MANUAL-CHECKS #7. |
+| Cancel-request creates the staff-visible flag and confirms warmly | **Partly verified** — the action inserts into `cancel_requests` and emails staff; the success state is warm and shows the phone number. Live run deferred to MANUAL-CHECKS #7. |
+| Usable at 200% zoom; keyboard navigable; AA contrast | **Partly verified** — no fixed heights on text containers, 19px base, 52–60px targets, `aria-current` on nav, native `<details>` for confirmations, global 4px amber focus ring. Actual 200%-zoom and screen-reader passes are MANUAL-CHECKS #8. |
+| Build/lint/typecheck pass | **Verified** — build ✓ (23 routes), lint ✓, typecheck ✓. |

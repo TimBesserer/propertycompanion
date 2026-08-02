@@ -112,3 +112,30 @@ Needs Supabase + `RESEND_API_KEY` in `.env.local`.
    with `service_interest = 'waitlist:…'`.
 9. `/contact` → send a message → it lands in `leads` with `service_interest = 'contact'` and no
    address.
+
+## 7. Portal, roles and family sharing (prompt 05)
+
+Sign in as each seeded user in turn.
+
+- **Margaret** (`margaret.k@example.com`, client): `/portal` greets her by first name, shows the
+  December 14 snow visit with a thumbnail, the Seasons+ card with the founding badge and
+  "$199/month + HST". `/portal/visits` groups by month. `/portal/billing` lists five invoices with
+  the HST line. `/portal/family` lists Sarah as active.
+- **Sarah** (`sarah.k.toronto@example.com`, family): nav shows **Home, Visits, Help only**. Typing
+  `/portal/billing` and `/portal/family` must both 404. She sees Margaret's visits and photos.
+- **Doug** (`doug.leblanc@example.com`): must **not** see Margaret's visits anywhere, and
+  `/portal/visits/<margaret-visit-id>` must 404.
+- Invite flow: as Margaret, invite a fresh email → check the invite email arrives → sign in with it
+  → land on `/portal` seeing Margaret's property → confirm `family_links.status = 'active'` and the
+  new profile's role is `family`.
+- Cancel: as Doug, press "Ask us to stop" → warm confirmation, a row in `cancel_requests` with
+  `status = 'open'`, and a staff email.
+
+## 8. Accessibility passes (prompts 05 and 10)
+
+- Browser zoom to 200% on `/portal`, `/portal/visits/[id]` and `/reserve` — nothing clipped, the
+  bottom tab bar still reachable, no horizontal scrolling.
+- Keyboard only: tab through `/reserve` and `/portal/family` including the revoke confirmation.
+- iOS VoiceOver on portal home and a visit page.
+- Confirm 19px+ body everywhere and AA contrast, especially amber on white (amber is for buttons and
+  accents; body text is navy or ink).
