@@ -1,8 +1,12 @@
 import Link from 'next/link';
 import { BrandIcon } from '@/components/ui/BrandMark';
+import { requireStaff } from '@/lib/auth';
 
 // Placeholder shell — prompt 08 replaces this with the real admin nav.
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  // Staff only, checked server-side. Non-staff land on /portal.
+  await requireStaff();
+
   return (
     <div className="flex min-h-screen flex-col bg-bg">
       <header className="bg-navy text-white">

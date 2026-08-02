@@ -26,3 +26,55 @@ npm run dev
   "Insured · Police-checked · Billed monthly, never a season ahead".
 - `/portal`, `/admin` — placeholder pages render inside their own shells.
 - Body copy is Georgia at 19px on the warm `#fdfcfa` background.
+
+---
+
+## 2. Migrations apply to a fresh project + seed runs (prompt 02)
+
+```bash
+supabase link --project-ref <ref>
+supabase db push
+npm run seed
+```
+
+Expect: three migrations apply with no error; seed prints `✓` for 5 users, 3 properties,
+3 memberships, 1 family link, 1 dispatch event, 6 visits, 5 invoices, 2 leads.
+
+Then **replace the hand-authored types**:
+
+```bash
+supabase gen types typescript --project-id <ref> > src/types/database.types.ts
+npm run typecheck
+```
+
+If typecheck fails afterwards, the migrations and the hand-authored file have drifted — the CLI
+output is the truth; fix the code, not the generated file.
+
+## 3. Magic-link login and role routing (prompt 02)
+
+1. `npm run dev`, open `/login`, enter `SEED_STAFF_EMAIL`. Expect the "Check your email" page.
+2. Open the emailed link → you should land on **`/admin`**, not `/portal`.
+3. Repeat with `margaret.k@example.com` → lands on **`/portal`**.
+4. While signed in as Margaret, open `/admin` directly → redirected to `/portal`.
+5. Sign out, open `/portal` directly → redirected to `/login?next=%2Fportal`.
+6. Click a used sign-in link a second time → the on-brand "That sign-in link didn't work" page,
+   with the phone number.
+
+## 4. RLS matrix (prompt 02; re-run in full for prompt 10)
+
+Run each as the given user with an anon-key client (`supabase-js` in a scratch script, or the
+SQL editor with `set local role`). Record results in `docs/security-checklist.md`.
+
+| Actor | Query | Expected |
+|---|---|---|
+| anon | `from('leads').select('*')` | permission denied (no grant) |
+| anon | `from('visits').select('*')` | permission denied |
+| client A (Margaret) | `from('visits').select('*')` | only her property's visits |
+| client A | `from('visits').select('*').eq('property_id', <Doug's id>)` | 0 rows |
+| client A | `from('invoices').select('*')` | only her invoices |
+| family (Sarah) | `from('visits').select('*')` | only Margaret's visits |
+| family (Sarah) | `from('invoices').select('*')` | **0 rows** |
+| family (Sarah) | `from('memberships').select('*')` | **0 rows** |
+| family (Sarah) | `from('add_on_jobs').select('*')` | **0 rows** |
+| staff | any table | all rows |
+| any non-staff | `storage.from('visit-photos').download(path)` | denied — bucket has no policies |

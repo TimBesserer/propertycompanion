@@ -2,9 +2,13 @@ import Link from 'next/link';
 import { BrandLockup } from '@/components/ui/BrandMark';
 import { PhoneLink } from '@/components/ui/PhoneLink';
 import { BUSINESS } from '@/lib/constants';
+import { requireProfile } from '@/lib/auth';
 
 // Placeholder shell — prompt 05 replaces this with the real portal nav.
-export default function PortalLayout({ children }: { children: React.ReactNode }) {
+export default async function PortalLayout({ children }: { children: React.ReactNode }) {
+  // Server-side gate. The middleware is convenience; this is the boundary.
+  await requireProfile();
+
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-line bg-white">

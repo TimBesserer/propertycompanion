@@ -52,6 +52,13 @@ Migrations live in `supabase/migrations/`. With the [Supabase CLI](https://supab
 ```bash
 supabase link --project-ref <project-ref>
 supabase db push
+npm run seed                 # staff + 3 demo clients + storm + photos + invoices
+```
+
+**Regenerate database types after any schema change** (never hand-edit the output):
+
+```bash
+supabase gen types typescript --project-id <project-ref> > src/types/database.types.ts
 ```
 
 ### Stripe setup
