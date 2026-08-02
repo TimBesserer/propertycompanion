@@ -134,3 +134,60 @@ Environment: Node v24.12.0, npm 11.9.0, Next.js 15.5.22, Windows 11.
 | Magic-link login works locally; role routing verified | **Deferred** — needs a live auth service. MANUAL-CHECKS #3. Code path verified by compilation and by inspection: `/auth/callback` reads `profiles.role` and sends staff to `/admin`. |
 | Manual RLS check (client A vs client B, family vs invoices, anon vs leads) | **Deferred** — MANUAL-CHECKS #4 has the exact supabase-js snippets and expected failures. |
 | Build/lint/typecheck pass | **Verified** — build ✓ (10 routes, middleware 92.7 kB), lint ✓, `tsc --noEmit` ✓. |
+
+---
+
+## Prompt 03 — Marketing site
+
+**Built**
+
+All seven public routes, static (`○` in the build output) except the two auth pages:
+
+- **`/`** — ported section by section from the original single-page site: navy-gradient hero with the
+  tested headline, founding banner (25 memberships, founding rate for year one, monthly, cancel
+  anytime, nobody pays a season ahead), three how-it-works steps, the three membership cards, the
+  navy trust band, the amber-lt family section ending on "It's the text that replaces the worry",
+  and the seven FAQs.
+- **`/memberships`** — full inclusion lists per tier, a worked HST example (subtotal → 13% → total),
+  all four add-on groups with prices, the honest exclusions block (pesticide licensing line
+  verbatim), and the founding-member deal.
+- **`/cottage-watch`** — what a check covers (security, heat, sump/water, leak scan, after-storm),
+  fall closing, "the photo report is the whole product", add-ons, "our own cottage is on St. Joe's".
+- **`/families`** — the Toronto-daughter page: the specific winter worry (the plow ridge at 6am),
+  four-step how-it-works, how the family share works and that family never sees billing, paying from
+  away. Given its own OpenGraph title/description since this is the Facebook/SEO landing target.
+- **`/faq`** — all 14 Q&As (the 7 from the original plus HST, cancelling, service area, insurance
+  certificate, missed storms, being home, and "can my daughter pay").
+- **`/contact`** — phone-first: the number at 4xl in an amber-bordered card, a tappable call button,
+  hours, email, service area. The message form is prompt 04's (shared lead pipeline).
+- **`/reserve`** — heading "Reserve one of the 25 founding spots" + what happens next; the form is
+  prompt 04.
+- `sitemap.ts`, `robots.ts` (disallows `/portal`, `/admin`, `/api/`, `/auth/`, `/login`),
+  `opengraph-image.tsx` (the lockup on the navy gradient, 1200×630, via `next/og`).
+- `lib/faq.ts` (single FAQ source, `homePage` flag picks the seven), `components/marketing/FaqList`
+  (native `<details>`), `components/marketing/TierCards` + `tierPriceLabel()`.
+
+**Decisions**
+
+- **Found the original site.** `C:\Work\NorthWatch\property-companion-website.html` was on disk, so
+  the hero, founding banner, three steps, tier bullets, trust badges, family section and all seven
+  FAQs are ported **verbatim** rather than rewritten. `TIERS` in `lib/constants.ts` gained
+  `tagline`, `priceNote`, `ctaLabel` and a longer `detail[]` so the card bullets stay the tested
+  ones while `/memberships` can go deeper.
+- **Zero client JS on the marketing site.** Mobile nav and the FAQ accordion are both native
+  `<details>`; nothing else needs interaction. The pages ship 103 kB of shared framework JS and
+  145–175 B of their own.
+- The original's `#f2f5f7` section background is kept for the membership band — it is not in the
+  brand token list but it is in the tested design, and inventing a token for one band would be worse.
+- Competitor stays unnamed on `/families`, per the brief.
+
+**Acceptance criteria**
+
+| Criterion | Status |
+|---|---|
+| All 7 routes render with real copy, no lorem ipsum | **Verified** — build lists `/`, `/memberships`, `/cottage-watch`, `/families`, `/faq`, `/contact`, `/reserve`; copy is ported from the original site and `docs/product-brief.md`. |
+| Lighthouse mobile on `/`: perf ≥ 90, a11y ≥ 95, SEO ≥ 95 | **Deferred** — needs a running browser. MANUAL-CHECKS #5. Structurally favourable: fully static, zero page JS, no web fonts, no third-party scripts. |
+| Every page shows the phone number without scrolling on mobile | **Verified by construction** — `PhoneButton` sits in `SiteHeader`, which every marketing page renders, and it is never hidden at any breakpoint (only its label collapses below `sm`). |
+| No prepay language; "billed monthly, never a season ahead" on home, memberships, footer | **Verified** — `grep "season ahead"` returns 9 hits, all negations; the phrase appears in the home founding banner + trust pillar, the memberships founding block, and `COPY.trustStrip` in the footer. `grep -niE "prepay\|pay up front\|annual plan"` returns 4 hits, all of them denials. |
+| Every displayed price carries "+ HST" from a shared formatter | **Verified** — `grep '\$[0-9]'` across `src/app` and `src/components` returns **nothing**: every price renders through `formatMonthly`, `formatMonthlyRange`, `formatWithTaxSuffix` or `formatCents`, all in `lib/money.ts`. |
+| Build/lint/typecheck pass | **Verified** — build ✓ (19 routes), lint ✓, typecheck ✓. |

@@ -78,3 +78,17 @@ SQL editor with `set local role`). Record results in `docs/security-checklist.md
 | family (Sarah) | `from('add_on_jobs').select('*')` | **0 rows** |
 | staff | any table | all rows |
 | any non-staff | `storage.from('visit-photos').download(path)` | denied — bucket has no policies |
+
+## 5. Lighthouse + axe on the marketing site (prompt 03; gate for prompt 10)
+
+```bash
+npm run build && npm run start
+npx lighthouse http://localhost:3000/ --preset=desktop --view
+npx lighthouse http://localhost:3000/ --form-factor=mobile --view
+```
+
+Targets: Performance ≥ 90, Accessibility ≥ 95, SEO ≥ 95 on mobile. Then run axe on all seven public
+routes and expect zero critical/serious.
+
+Also eyeball at 200% zoom and 320px width: the header phone button must stay visible without
+scrolling on every page.

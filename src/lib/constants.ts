@@ -34,8 +34,15 @@ export type Tier = {
   monthlyCents: number;
   /** Upper bound for ranged tiers; equal to monthlyCents for fixed tiers. */
   monthlyMaxCents: number;
-  blurb: string;
+  /** The small line under the tier name on the card. */
+  tagline: string;
+  /** The small note beside the price. */
+  priceNote: string;
+  ctaLabel: string;
+  /** Verbatim from the original site — this copy is tested. */
   features: string[];
+  /** Longer inclusion list for /memberships. */
+  detail: string[];
   highlight?: boolean;
   badge?: string;
   propertyType: 'home' | 'cottage';
@@ -48,13 +55,23 @@ export const TIERS: readonly Tier[] = [
     monthlyCents: 14500,
     monthlyMaxCents: 14500,
     propertyType: 'home',
-    blurb: 'Lawn in the fall, snow all winter. The whole property, one membership.',
+    tagline: 'The essentials, fall to spring',
+    priceNote: 'September to March',
+    ctaLabel: 'Reserve my spot',
     features: [
-      'Biweekly mowing, September to mid-October',
-      'Full fall leaf cleanup',
-      'Snow cleared automatically at 5 cm — including the plow ridge',
-      'Front walk, steps and door paths shovelled and salted every visit',
-      'A text when we’re dispatched, a photo when it’s done',
+      'Lawn cut every two weeks, September to mid-October',
+      'Full fall leaf cleanup before the snow flies',
+      'Snow cleared automatically at 5 cm, every storm, all winter',
+      'The ridge the city plow leaves: included, every time',
+      'Front walk, steps and door paths shovelled and salted, every visit: included',
+    ],
+    detail: [
+      'Biweekly mowing from the first week of September to mid-October, trimmed and blown clean.',
+      'One full leaf cleanup: lawn, beds and window wells, hauled away, before the snow flies.',
+      'Automatic snow clearing at 5 cm — you never phone us, we’re already coming.',
+      'The plow ridge at the end of the driveway, cleared every single time.',
+      'Front walk, steps and the path to the door shovelled and salted on every winter visit.',
+      'A text when we’re dispatched, and a photo to your phone when the visit is done.',
     ],
   },
   {
@@ -65,12 +82,21 @@ export const TIERS: readonly Tier[] = [
     propertyType: 'home',
     highlight: true,
     badge: 'Most popular',
-    blurb: 'Everything in Seasons, plus the two jobs nobody wants to climb a ladder for.',
+    tagline: 'Most popular · the whole property',
+    priceNote: 'September to March',
+    ctaLabel: 'Reserve my spot',
     features: [
-      'Everything in Seasons',
-      'Fall fertilizer and overseeding',
-      'Eavestroughs cleaned after leaf drop, with before-and-after photos',
-      'Priority scheduling on storm days',
+      'Everything in Seasons, plus:',
+      'Fall fertilizer and overseeding, so the lawn comes back thicker in spring',
+      'Eavestroughs cleaned after the leaves drop, photos before and after',
+      'Before-and-after photos of every eavestrough clean, sent to you or the family group chat',
+    ],
+    detail: [
+      'Everything in the Seasons membership.',
+      'Fall fertilizer and overseeding in September, so the lawn comes back thicker in the spring.',
+      'Eavestroughs cleaned out after the leaves have finished dropping — the job nobody your age should be on a ladder for.',
+      'Before-and-after photos of the eavestrough clean, so you can see what came out.',
+      'Priority on the storm route.',
     ],
   },
   {
@@ -79,14 +105,23 @@ export const TIERS: readonly Tier[] = [
     monthlyCents: 9500,
     monthlyMaxCents: 13500,
     propertyType: 'cottage',
-    blurb: 'St. Joseph Island and area. Eyes on your place when you can’t be there.',
+    tagline: 'For your camp on St. Joe’s',
+    priceNote: '1 or 2 visits per month',
+    ctaLabel: 'Watch my cottage',
     features: [
-      'One or two scheduled checks a month',
-      'Security, heat, sump and a leak scan every visit',
-      'Post-storm roof and tree check',
-      'Fall closing',
-      'A photo report every single visit',
+      'Walk-around and interior check: doors, windows, heat, hydro, sump',
+      'Fall closing, leak and ice-dam scan, after-storm visits',
+      'Photo report to your phone after every single visit',
       'Grass and winter driveway available as add-ons',
+    ],
+    detail: [
+      'One or two scheduled visits a month, depending on the plan you pick.',
+      'Outside: doors, windows, roofline, trees, and anything the last storm moved.',
+      'Inside: heat holding, hydro on, sump working, and a proper look for leaks.',
+      'Fall closing — water off and drained, and the place buttoned up for winter.',
+      'An extra visit after a serious storm, at no charge.',
+      'A photo report to your phone after every single visit. This is the whole product.',
+      'Grass in the summer and winter driveway clearing available as add-ons.',
     ],
   },
 ] as const;
