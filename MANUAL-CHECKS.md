@@ -194,3 +194,23 @@ npm run stripe:setup        # then copy STRIPE_HST_TAX_RATE_ID into .env.local
 9. Log an add-on for a card member, press "Invoice it", and confirm a **pending invoice item** on the
    customer rather than a separate charge. It should appear on the next monthly invoice.
 10. Log one for an e-transfer member, generate the month, and confirm it appears as an extra line.
+
+## 11. The truck flow, on a phone (prompt 08)
+
+Do this at 390px width, one-handed, with a stopwatch.
+
+1. `/admin/dispatch` → New dispatch, "9 cm overnight" → Start the route.
+2. Confirm a snow visit exists for **every active home member** and none for the cottage.
+3. The route lists stops in `route_order`. Change one member's route order on their member page and
+   reload — the order must change.
+4. Open stop 1: driveway and access notes are visible without scrolling past the buttons.
+5. Time it: **Start → camera → two photos → a quick-pick chip → Done**. Target ≈30 seconds of
+   interaction, four taps plus the photos.
+6. The client and any active family link get the report email.
+7. Skip stop 2 with a reason. Confirm: the stop shows red with the reason, **no email or SMS was
+   sent**, and `notifications` has no row for it.
+8. Finish every stop → *Close the storm* appears → press it → `/admin` no longer shows a live storm.
+9. Check the gates widget against the seed: 3 members, 1 Seasons+ (33% attach, amber), 0 missed,
+   0 cancellations.
+10. Sign in as Margaret and try `/admin`, `/admin/billing`, `/admin/dispatch` — all must bounce to
+    `/portal`.

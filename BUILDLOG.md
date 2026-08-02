@@ -447,3 +447,59 @@ All seven public routes, static (`○` in the build output) except the two auth 
 | **Invoices show subtotal, 13% HST line and correct total (Seasons: $145.00 + $18.85 = $163.85)** | **Verified** — ran the `breakdown()` arithmetic over the real prices: 145.00 + 18.85 = **163.85**, 199.00 + 25.87 = 224.87, 95.00 + 12.35 = 107.35, 135.00 + 17.55 = 152.55, handyman 75.00 + 9.75 = 84.75. Both rails store amount/tax/total and both the portal and admin render all three. |
 | Family-role users still see no billing data anywhere | **Verified** — unchanged from prompt 05: no Billing tab, `notFound()` on `/portal/billing`, and RLS returns nothing on memberships or invoices for a family profile. |
 | Build/lint/typecheck pass | **Verified** — build ✓, lint ✓, typecheck ✓. |
+
+---
+
+## Prompt 08 — Admin dashboard & field ops
+
+**Built**
+
+- **`/admin`** — the storm banner ("14 of 19 cleared") with a big *Open the route* button when an
+  event is live, three counters (new leads / cancel requests / card payments owing), the cancel
+  requests spelled out with an "I've called them" button, today's visits, and the **pilot gates
+  widget**: members vs 18 and vs 25, Seasons+ attach vs 40%, missed visits vs zero, cancellations vs
+  2, hand-counted Google reviews vs 12, route capacity — each green/amber/red (`lib/gates.ts`).
+- **`/admin/members`** — every property in route order with owner, tier, price, status and billing
+  method. **`/admin/members/[id]`** — one-tap `tel:`/`sms:`/`mailto:`, editable route order,
+  editable driveway/lawn/access notes, membership tier/price/status editing, the two billing
+  attach buttons, resend-setup-link, family links, recent visits, invoices and add-on jobs.
+- **`/admin/visits`** — bulk booking ("Leaf cleanup / All home members / Oct 26"), idempotent per
+  (property, type, date), plus the schedule grouped by day with 64px rows straight into the truck
+  flow.
+- **`/admin/dispatch`** — running storms with live progress, the New dispatch form, and past storms.
+  **`/admin/dispatch/[id]`** — one card per stop **in `route_order`**, driveway and access notes,
+  a 60px `Navigate` button (Google Maps directions), `Run this stop`, skipped stops flagged in red
+  with their reason, and *Close the storm* once every stop is settled.
+- **`/admin/add-ons`** — log a job with amounts prefilled from `lib/constants` ($75/hr with the
+  one-hour minimum, the four junk load prices, lights from $650), status flow
+  requested → scheduled → done → **Invoice it**, and the playbook capacity warning past 5 handyman
+  hours or 2 junk runs in seven days.
+- Actions: `lib/actions/dispatch.ts` (`createDispatch`, `closeDispatch`, `setRouteOrder`),
+  `lib/actions/schedule.ts` (`bulkCreateVisits`, `createVisit`, `updatePropertyNotes`,
+  `updateMembership`, `resolveCancelRequest`), `lib/actions/addons.ts`.
+- Admin nav now carries all seven destinations with the new-leads badge.
+
+**Decisions**
+
+- **Dispatch covers home tiers only.** Cottage Watch properties aren't on the plow route unless
+  they've bought the winter-driveway add-on, so `createDispatch` filters to `seasons`/`seasons_plus`
+  and `type = 'home'`. A cottage driveway is booked as a one-off visit instead.
+- **`notifyDispatchStarted(eventId)` exists and is called**, but its body is a documented no-op
+  until prompt 09 — it logs rather than pretending a message went out. The GM texts by hand in the
+  interim, which is the plan `prompts/README.md` already assumes.
+- **Bulk creation is idempotent**, checking for an existing visit of the same type and timestamp
+  before inserting. Pressing the button twice on a bad signal must not double-book the route.
+- Visits are scheduled at 14:00 UTC (≈9am Toronto) rather than midnight, so a day's work sorts
+  sensibly and never lands on the wrong side of a date boundary.
+- The truck flow itself (start → photos → chips → done) was built in prompt 06; prompt 08 wraps the
+  route, the schedule and the property context around it rather than rebuilding it.
+
+**Acceptance criteria**
+
+| Criterion | Status |
+|---|---|
+| Phone-width walkthrough: create dispatch → open route → complete a stop with 2 photos + chip note → client gets the report; ≤ ~30 seconds | **Deferred** — needs a live stack and a phone. MANUAL-CHECKS #11 walks it with a stopwatch. Tap count is verifiable now: Start (1) → camera (2) → chip (3) → Done (4), which is the four taps the prompt asked for. |
+| Bulk-create generates the right set; skip requires a reason and sends nothing | **Partly verified** — `skipVisit` rejects a reason under three characters and has no notification call in its body at all; `sendVisitReport` additionally returns early unless `status === 'done'`. Bulk filtering by tier/type is verified by reading the query; live counts deferred. |
+| Gates widget reflects seeded data; route order reorders the dispatch screen | **Deferred** — needs the seed. MANUAL-CHECKS #11. The route screen sorts by `route_order` with unnumbered properties last. |
+| Non-staff redirected from every /admin URL | **Verified by construction** — every admin page calls `requireStaff()`, and it lives in the shared `(admin)/admin/layout.tsx` too, so a new page can't forget it. Middleware bounces signed-out users first. Live check in MANUAL-CHECKS #3. |
+| Build/lint/typecheck pass | **Verified** — build ✓ (30 routes), lint ✓, typecheck ✓. |
