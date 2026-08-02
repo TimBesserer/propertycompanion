@@ -22,7 +22,7 @@ export function AdminNav({ items }: { items: AdminNavItem[] }) {
             >
               {item.label}
               {item.badge ? (
-                <span className="rounded-full bg-amber px-2 py-0.5 font-sans text-[15px] font-bold text-white">
+                <span className="rounded-full bg-amber-deep px-2 py-0.5 font-sans text-[15px] font-bold text-white">
                   {item.badge}
                 </span>
               ) : null}

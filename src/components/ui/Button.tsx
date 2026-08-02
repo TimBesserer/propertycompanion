@@ -11,7 +11,7 @@ const base =
   'focus-visible:outline-amber disabled:opacity-60 disabled:cursor-not-allowed';
 
 const variants: Record<Variant, string> = {
-  amber: 'bg-amber text-white hover:bg-[#96601f] border border-transparent',
+  amber: 'bg-amber-deep text-white hover:bg-[#7a4e12] border border-transparent',
   navy: 'bg-navy text-white hover:bg-navy-dark border border-transparent',
   ghost: 'bg-transparent text-navy border-2 border-navy hover:bg-navy hover:text-white',
   danger: 'bg-white text-[#8a1f1f] border-2 border-[#8a1f1f] hover:bg-[#8a1f1f] hover:text-white',

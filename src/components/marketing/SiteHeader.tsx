@@ -19,8 +19,10 @@ export function SiteHeader() {
   return (
     <header className="border-b border-line bg-white">
       <div className="container-pc flex items-center justify-between gap-4 py-3">
-        <Link href="/" className="shrink-0" aria-label="Property Companion — home">
-          <BrandLockup className="h-12 w-auto sm:h-14" priority />
+        {/* The lockup gives way first at 320px (WCAG reflow) — the phone
+            button and the menu must never be pushed off-screen. */}
+        <Link href="/" className="min-w-0 shrink" aria-label="Property Companion — home">
+          <BrandLockup className="h-10 w-auto max-w-[46vw] sm:h-12 sm:max-w-none lg:h-14" priority />
         </Link>
 
         <nav aria-label="Main" className="hidden lg:block">
@@ -58,7 +60,7 @@ export function SiteHeader() {
               <li>
                 <Link
                   href="/reserve"
-                  className="mt-1 block rounded-card bg-amber px-4 py-3 text-center font-sans text-[18px] font-bold text-white"
+                  className="mt-1 block rounded-card bg-amber-deep px-4 py-3 text-center font-sans text-[18px] font-bold text-white"
                 >
                   Reserve a spot
                 </Link>

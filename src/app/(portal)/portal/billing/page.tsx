@@ -69,7 +69,7 @@ export default async function BillingPage({
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 className="text-2xl">{tier.name}</h2>
             {membership.is_founding ? (
-              <span className="rounded-full bg-amber px-3 py-1 font-sans text-[15px] font-bold uppercase text-white">
+              <span className="rounded-full bg-amber-deep px-3 py-1 font-sans text-[15px] font-bold uppercase text-white">
                 Founding member
               </span>
             ) : null}

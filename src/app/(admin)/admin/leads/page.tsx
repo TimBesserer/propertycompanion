@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: 'Leads', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 const STATUS_STYLES: Record<LeadStatus, string> = {
-  new: 'bg-amber text-white',
+  new: 'bg-amber-deep text-white',
   contacted: 'bg-navy text-white',
   quoted: 'bg-amber-lt text-navy border border-amber',
   won: 'bg-[#1f6b3f] text-white',
@@ -121,7 +121,7 @@ export default async function AdminLeadsPage() {
                   <div className="flex flex-wrap gap-3">
                     <a
                       href={`tel:${lead.phone.replace(/[^\d+]/g, '')}`}
-                      className="inline-flex min-h-[52px] items-center rounded-card bg-amber px-5 font-sans font-bold text-white"
+                      className="inline-flex min-h-[52px] items-center rounded-card bg-amber-deep px-5 font-sans font-bold text-white"
                     >
                       Call {lead.phone}
                     </a>

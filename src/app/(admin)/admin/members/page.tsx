@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: 'Members', robots: { index: false } }
 export const dynamic = 'force-dynamic';
 
 const STATUS_STYLES: Record<MembershipStatus, string> = {
-  pending: 'bg-amber text-white',
+  pending: 'bg-amber-deep text-white',
   active: 'bg-[#1f6b3f] text-white',
   paused: 'bg-line text-ink',
   cancelled: 'bg-line text-slate',

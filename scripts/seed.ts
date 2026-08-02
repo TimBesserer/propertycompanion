@@ -382,7 +382,7 @@ async function main() {
   const leadSpecs: TablesInsert<'leads'>[] = [
     {
       name: 'Bill Arsenault',
-      phone: '705-555-0123',
+      phone: '705-555-0188',
       email: 'bill.a@example.com',
       address: '221 Cathcart Street, Sault Ste. Marie',
       area: 'soo',

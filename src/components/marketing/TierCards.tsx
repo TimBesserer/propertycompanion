@@ -21,9 +21,11 @@ export function TierCards() {
             tier.highlight ? 'border-4 border-amber' : 'border-line',
           )}
         >
-          <div className={cn('px-6 py-5 text-white', tier.highlight ? 'bg-amber' : 'bg-navy')}>
+          <div className={cn('px-6 py-5 text-white', tier.highlight ? 'bg-amber-deep' : 'bg-navy')}>
             <h3 className="text-2xl text-white">{tier.name}</h3>
-            <p className="font-sans text-[16px] text-white/90">{tier.tagline}</p>
+            {/* Full white, not white/90: on the amber card header the dimmed
+                white lands at 4.44:1, just under AA. */}
+            <p className="font-sans text-[16px] text-white">{tier.tagline}</p>
           </div>
 
           <p className="px-6 pt-5 font-sans text-2xl font-bold text-navy">

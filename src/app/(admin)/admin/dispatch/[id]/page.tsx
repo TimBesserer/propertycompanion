@@ -104,7 +104,7 @@ export default async function DispatchRoutePage({ params }: { params: Promise<{ 
                 ) : null}
                 <Link
                   href={`/admin/visits/${visit.id}`}
-                  className="inline-flex min-h-[60px] items-center rounded-card bg-amber px-6 font-sans text-lg font-bold text-white"
+                  className="inline-flex min-h-[60px] items-center rounded-card bg-amber-deep px-6 font-sans text-lg font-bold text-white"
                 >
                   {settled ? 'Open' : 'Run this stop'}
                 </Link>

@@ -26,7 +26,7 @@ export function smsConfigured(): boolean {
   return Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_FROM_NUMBER);
 }
 
-/** E.164 for Canada. "705-555-0123" → "+17055550123". */
+/** E.164 for Canada. "705-555-0142" → "+17055550142". */
 export function toE164(raw: string | null | undefined): string | null {
   if (!raw) return null;
   const digits = raw.replace(/\D/g, '');

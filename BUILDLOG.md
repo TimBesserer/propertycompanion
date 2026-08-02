@@ -571,3 +571,83 @@ that clears, the GM texts by hand and the app logs dry runs.
 | Campaign send is idempotent per member; ≥3-visit eligibility enforced | **Verified by construction** — `alreadySent(dedupe_key)` plus a partial unique index on `notifications.dedupe_key`; eligibility is re-checked inside `sendCampaign`, not just in the UI. Live run deferred. |
 | No notification path sends to `sms_opt_out` profiles | **Verified by construction** — `sms_opt_out` is consulted in `channelsFor()`, which every sender (visit report, dispatch, campaigns) goes through; `sendPaymentNudge` checks it a second time directly. |
 | Build/lint/typecheck pass | **Verified** — build ✓, lint ✓, typecheck ✓. |
+
+---
+
+## Prompt 10 — Hardening, audit, launch
+
+**Built**
+
+- **Vitest** (`vitest.config.ts`, `server-only` aliased to a stub) with **40 unit tests, all
+  passing**: money/HST helpers, the Zod lead schemas, `channelsFor()`'s full preference/fallback/
+  opt-out matrix, `safeNextPath` open-redirect cases, the billing-period anchor, the rate limiter,
+  and the visit-label mapping.
+- **Playwright** (`playwright.config.ts`), two projects — Desktop Chrome and **iPhone 13 / WebKit** —
+  running against the production build:
+  - `tests/e2e/public.spec.ts` — 7 public routes render with one `h1` and a visible `tel:` link,
+    the phone button is in the viewport on a phone, every displayed `$…/month` is followed by
+    "+ HST", no prepay language, the pesticide line, the FAQ accordion, tier preselection, form
+    validation, the parents' block reveal, signed-out redirects, the 404 and expired-link pages, the
+    health route, robots/sitemap, LocalBusiness JSON-LD, security headers, and **no secret in any
+    client bundle**.
+  - `tests/e2e/a11y.spec.ts` — axe (`wcag2a/2aa/21a/21aa`) on 8 routes, plus 19px body text and
+    WCAG 1.4.10 reflow at 320px.
+  - `tests/e2e/money-paths.spec.ts` — the seeded-stack paths, self-skipping unless `E2E_LIVE=1`.
+- `scripts/audit-invariants.mjs` + `npm run audit:invariants` — fails the build on a non-monthly
+  Stripe interval, a prepay path, `SUPABASE_SERVICE_ROLE_KEY` read outside `lib/supabase/admin.ts`,
+  or `getPublicUrl(` anywhere; warns loudly while the placeholder phone number is still in place.
+- **Security headers** in `next.config.mjs` (CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy,
+  Permissions-Policy), asserted by a test.
+- `/api/health` (also reports which integrations are configured), on-brand **404** with the phone
+  number, **LocalBusiness JSON-LD** on the home page (area served, 7am–9pm hours, the three tiers as
+  monthly offers with `valueAddedTaxIncluded: false`).
+- **GitHub Actions** workflow: lint → typecheck → unit → build → Playwright (chromium + webkit) →
+  invariant audit, with the HTML report uploaded.
+- `docs/security-checklist.md` (full RLS matrix, the two documented CSP deviations, open items) and
+  `docs/runbook.md` (deploy, dispatch, resend a report, mark an e-transfer paid, the three most
+  likely failures, the seasonal calendar).
+
+**Three real defects found and fixed**
+
+1. **`upgrade-insecure-requests` broke Safari.** WebKit applies it to `127.0.0.1` too, so it upgraded
+   our own script chunks to https, the TLS handshake failed, and the page never hydrated — every
+   form silently stopped working. Chromium exempts localhost, so a Chrome-only suite would never
+   have seen it, and this audience is largely on Safari. Now emitted only when
+   `NEXT_PUBLIC_SITE_URL` is https; HSTS covers production regardless.
+2. **Three AA contrast failures**, caught by axe:
+   - White on brand amber `#b0722a` is **3.97:1**, under the 4.5:1 floor — on every button, badge
+     and card header. Added `amber-deep #9a621f` (5.07:1) for surfaces that carry text; `#b0722a`
+     stays the accent for borders, glyphs and focus rings. `#9a621f` was already the original site's
+     hover shade, so nothing new was invented.
+   - `slate #66727c` on the amber-lt panels is **4.47:1**. Darkened to `#616d77` (4.81:1 on
+     amber-lt, 5.17:1 on the page background).
+   - `text-white/90` on the amber card header is 4.44:1 → full white.
+   CLAUDE.md warned about amber-on-white; the failure was actually white-on-amber, which is the
+   inverse and far more common in the UI.
+3. **Horizontal overflow at 320px** (WCAG 1.4.10 reflow): the header's logo, phone button and menu
+   button were all `shrink-0`, pushing the row to 385px. The lockup now gives way first — the phone
+   number and the menu never leave the screen.
+
+**Decisions**
+
+- **Two browser engines, not one.** The extra CI minutes bought the Safari CSP bug, which was a
+  total functional failure for the primary audience's browser.
+- **The a11y bar is "zero critical or serious", enforced by a test**, not a one-off audit — colour
+  regressions are easy to reintroduce.
+- **`E2E_LIVE` gating rather than skipping quietly.** The money-path suite reports as *skipped* with
+  a message naming what to set, so nobody reads a green run as "payments are tested".
+- The invariant audit **warns** rather than fails on the placeholder phone number: failing CI on it
+  would mean the repo can't be green until launch day, and a loud warning on every run plus a
+  runbook entry is the honest trade.
+
+**Acceptance criteria**
+
+| Criterion | Status |
+|---|---|
+| Full Playwright suite green in CI (GitHub Action on push) | **Verified locally** — `69 passed, 9 skipped` across Desktop Chrome and iPhone/WebKit; unit `40 passed`. The workflow runs the same commands. First actual CI run is **deferred** until the repo has a remote (MANUAL-CHECKS #13). |
+| Security checklist complete with zero open highs | **Partly verified** — `docs/security-checklist.md` is written with every control and its evidence. Five items are marked PENDING because they need a live service (RLS matrix, webhook replay, signed-URL expiry, phone number, Resend domain). No **high** is open in code. |
+| axe zero critical/serious | **Verified** — 8 routes × 2 engines, zero critical or serious, after fixing the three contrast defects above. |
+| Lighthouse mobile on `/`: ≥90 performance, ≥95 a11y/SEO | **Deferred** — MANUAL-CHECKS #5. Structurally favourable: `/` is static, ships ~106 kB first-load JS and no page JS of its own, no web fonts, no third-party scripts, one inlined SVG lockup. |
+| Real end-to-end dress rehearsal in production with a test member, screenshots | **Deferred** — needs the production stack. MANUAL-CHECKS #14 scripts it end to end using Tim's own cottage as the first Cottage Watch member. |
+| `grep -ri "555-0123" src/` returns nothing | **Not yet — and correctly so.** One hit, in `src/lib/constants.ts`, which is the single source of truth the prompt asked for. `npm run audit:invariants` proves it appears nowhere else and warns on every run until it is replaced. This is the last thing to change before launch. |
+| Build/lint/typecheck pass | **Verified** — build ✓, lint ✓, typecheck ✓, unit ✓, e2e ✓. |

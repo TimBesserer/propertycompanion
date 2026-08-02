@@ -3,7 +3,7 @@ import { ButtonLink } from '@/components/ui/Button';
 import { TierCards } from '@/components/marketing/TierCards';
 import { FaqList } from '@/components/marketing/FaqList';
 import { HOME_FAQS } from '@/lib/faq';
-import { BUSINESS, COPY, PILOT, TRUST_PILLARS } from '@/lib/constants';
+import { BUSINESS, COPY, PILOT, TIERS, TRUST_PILLARS } from '@/lib/constants';
 import { formatCentsShort } from '@/lib/money';
 import { ADD_ONS } from '@/lib/constants';
 
@@ -39,9 +39,60 @@ const STEPS = [
   },
 ];
 
+/** LocalBusiness structured data — this is a local-search business first. */
+function localBusinessJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'HomeAndConstructionBusiness',
+    name: BUSINESS.name,
+    alternateName: BUSINESS.tagline,
+    description:
+      'Year-round home care membership: lawn, leaves, eavestroughs and snow clearing at 5 cm with the plow ridge included, plus a photo report after every visit.',
+    url: process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
+    telephone: BUSINESS.phone,
+    email: BUSINESS.email,
+    priceRange: '$$',
+    currenciesAccepted: 'CAD',
+    paymentAccepted: 'Credit Card, E-transfer',
+    areaServed: [
+      { '@type': 'City', name: 'Sault Ste. Marie', address: { '@type': 'PostalAddress', addressRegion: 'ON', addressCountry: 'CA' } },
+      { '@type': 'AdministrativeArea', name: 'St. Joseph Township', address: { '@type': 'PostalAddress', addressRegion: 'ON', addressCountry: 'CA' } },
+    ],
+    address: { '@type': 'PostalAddress', addressLocality: 'Sault Ste. Marie', addressRegion: 'ON', addressCountry: 'CA' },
+    openingHoursSpecification: [
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+        opens: '07:00',
+        closes: '21:00',
+      },
+    ],
+    makesOffer: TIERS.map((tier) => ({
+      '@type': 'Offer',
+      name: `${tier.name} membership`,
+      description: tier.tagline,
+      priceCurrency: 'CAD',
+      price: (tier.monthlyCents / 100).toFixed(2),
+      priceSpecification: {
+        '@type': 'UnitPriceSpecification',
+        price: (tier.monthlyCents / 100).toFixed(2),
+        priceCurrency: 'CAD',
+        unitCode: 'MON',
+        valueAddedTaxIncluded: false,
+      },
+    })),
+  };
+}
+
 export default function HomePage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        // Static, author-controlled object — no user input reaches this.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd()) }}
+      />
+
       {/* Hero */}
       <section className="bg-gradient-to-b from-navy to-navy-dark py-14 text-center text-white sm:py-16">
         <div className="container-pc">

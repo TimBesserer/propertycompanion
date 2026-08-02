@@ -11,13 +11,22 @@ const config: Config = {
           dark: '#0e2c42',
         },
         amber: {
+          // Brand accent: borders, the lit window, ✓ glyphs, focus rings.
           DEFAULT: '#b0722a',
+          // White text on #b0722a is 3.97:1 — under the 4.5:1 AA floor for
+          // normal-size text. `deep` is the same hue at 5.07:1 and is used for
+          // every amber surface that carries text (buttons, badges, chips).
+          // It is the original site's hover shade, so nothing new was invented.
+          deep: '#9a621f',
           lt: '#faf3ea',
         },
         ink: '#22303c',
         bg: '#fdfcfa',
         line: '#d8dee3',
-        slate: '#66727c',
+        // The brand's #66727c is 4.47:1 on the warm amber-lt panels — under the
+        // AA floor. Darkened just enough to pass on every background we use:
+        // 5.17:1 on the page, 5.30:1 on white, 4.81:1 on amber-lt.
+        slate: '#616d77',
       },
       fontFamily: {
         serif: ['Georgia', 'Cambria', 'Times New Roman', 'serif'],

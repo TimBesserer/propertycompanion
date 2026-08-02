@@ -22,7 +22,10 @@ export function PhoneLink({
       >
         {label ?? BUSINESS.phone}
       </a>
-      {showHours ? <span className="text-slate"> · {BUSINESS.hours}</span> : null}
+      {/* Inherits the surrounding colour at full strength: this renders on
+          white panels and on navy ones, and both a hard-coded slate and a
+          dimmed slate-on-slate fall under the AA contrast floor. */}
+      {showHours ? <span> · {BUSINESS.hours}</span> : null}
     </span>
   );
 }
@@ -33,8 +36,8 @@ export function PhoneButton({ className, compact }: { className?: string; compac
     <a
       href={BUSINESS.phoneHref}
       className={cn(
-        'inline-flex min-h-[52px] items-center justify-center gap-2 rounded-card bg-amber px-5 py-3',
-        'font-sans text-[18px] font-bold text-white hover:bg-[#96601f]',
+        'inline-flex min-h-[52px] items-center justify-center gap-2 rounded-card bg-amber-deep px-5 py-3',
+        'font-sans text-[18px] font-bold text-white hover:bg-[#7a4e12]',
         'focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-navy',
         className,
       )}

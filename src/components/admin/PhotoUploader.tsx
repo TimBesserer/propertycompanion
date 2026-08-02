@@ -81,7 +81,7 @@ export function PhotoUploader({ visitId }: { visitId: string }) {
         <div>
           <label
             htmlFor={`photos-${visitId}`}
-            className="flex min-h-[72px] cursor-pointer items-center justify-center rounded-card bg-amber px-6 font-sans text-xl font-bold text-white"
+            className="flex min-h-[72px] cursor-pointer items-center justify-center rounded-card bg-amber-deep px-6 font-sans text-xl font-bold text-white"
           >
             {isPending ? `Uploading ${pendingCount}…` : 'Take or choose photos'}
           </label>

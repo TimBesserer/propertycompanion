@@ -105,7 +105,8 @@ export const emailStyles = {
   value: { fontSize: '19px', color: '#22303c', margin: '0 0 14px' },
   button: {
     display: 'inline-block',
-    backgroundColor: '#b0722a',
+    // Deep amber: white text on the brand amber is only 3.97:1.
+    backgroundColor: '#9a621f',
     color: '#ffffff',
     fontFamily: 'Helvetica, Arial, sans-serif',
     fontSize: '19px',

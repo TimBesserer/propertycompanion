@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic';
 
 const STATUS_STYLES: Record<InvoiceStatus, string> = {
   draft: 'bg-line text-ink',
-  sent: 'bg-amber text-white',
+  sent: 'bg-amber-deep text-white',
   paid: 'bg-[#1f6b3f] text-white',
   void: 'bg-line text-slate',
 };

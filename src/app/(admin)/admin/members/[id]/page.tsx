@@ -65,7 +65,7 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
             <>
               <a
                 href={`tel:${phoneDigits}`}
-                className="inline-flex min-h-[52px] items-center rounded-card bg-amber px-5 font-sans font-bold text-white"
+                className="inline-flex min-h-[52px] items-center rounded-card bg-amber-deep px-5 font-sans font-bold text-white"
               >
                 Call {owner?.phone}
               </a>

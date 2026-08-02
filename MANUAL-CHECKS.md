@@ -245,3 +245,33 @@ brand + campaign registration, and point the number's inbound webhook at
    shows a reason and is un-tickable.
 9. Clear the Google review link → the review campaign refuses to send and says why.
 10. Send to one member, then try again → reports "already had this one" and sends nothing.
+
+## 13. CI (prompt 10)
+
+The workflow at `.github/workflows/ci.yml` has never run — this repo has no remote yet.
+
+```bash
+git remote add origin git@github.com:<you>/propertycompanion.git
+git push -u origin main
+```
+
+Then check the Actions tab: lint → typecheck → unit → build → Playwright (chromium + webkit) →
+invariant audit. Expect the same numbers as locally: **40 unit, 69 e2e passed, 9 skipped**.
+
+## 14. Production dress rehearsal (prompt 10 — the launch gate)
+
+Do this on the production stack with a real member before taking a paying one. Tim's own cottage on
+St. Joseph Island is the first Cottage Watch member — use it. Screenshot each step.
+
+1. **Reserve** — submit `/reserve` from a phone as yourself. Confirm the lead email arrives.
+2. **Convert** — `/admin/leads` → Won → create the member at the real price.
+3. **Attach billing** — card. Complete the emailed setup link with a real card.
+4. **Visit** — create a `cottage_check` visit, run the truck flow, upload two real photos.
+5. **Report** — confirm the email (and SMS, if live) arrives, the link opens the visit, and the
+   photos render. Check EXIF is gone with `exiftool` on the downloaded file.
+6. **Family** — invite a second address, accept it, confirm they see the visit and **not** billing.
+7. **Invoice** — wait for the 1st, or use a Stripe test clock in the test environment. Confirm the
+   subtotal, the 13% HST line and the total, and that the receipt matches Stripe to the cent.
+8. **Cancel** — press the cancel button, confirm the staff alert, then reinstate.
+9. Run Lighthouse mobile on the production URL and record the numbers.
+10. Replace the placeholder phone number, redeploy, and confirm `npm run audit:invariants` is clean.
