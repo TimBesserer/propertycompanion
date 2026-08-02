@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" font-family="Helvetica, Arial, sans-serif">
+  <g transform="translate(120,0)">
+  <!-- glow of the lit window -->
+  <circle cx="60" cy="69" r="19" fill="#b0722a" opacity="0.18"/>
+  <!-- chimney -->
+  <rect x="79" y="30" width="9" height="16" fill="#16405f"/>
+  <!-- roof -->
+  <path d="M18,58 L60,22 L102,58" fill="none" stroke="#16405f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- walls -->
+  <path d="M28,54 L28,92 M92,54 L92,92" fill="none" stroke="#16405f" stroke-width="8" stroke-linecap="round"/>
+  <!-- lit window -->
+  <rect x="49" y="58" width="22" height="22" rx="3" fill="#b0722a"/>
+  <path d="M60,61 L60,77 M52,69 L68,69" stroke="#fdfcfa" stroke-width="2.2"/>
+  <!-- the mow-to-snow ground line: grass blades becoming snowdrifts -->
+  <path d="M6,102 L12,89 L18,102 L24,89 L30,102 L36,89 L42,102 Q50,87 58,102 Q68,86 78,102 Q92,88 104,102 L114,102"
+        fill="none" stroke="#16405f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+  <text x="180" y="160" text-anchor="middle" font-size="34" font-weight="800" fill="#16405f" letter-spacing="1">PROPERTY</text>
+  <text x="180" y="196" text-anchor="middle" font-size="34" font-weight="800" fill="#b0722a" letter-spacing="1">COMPANION</text>
+  <text x="180" y="226" text-anchor="middle" font-size="13" font-weight="700" fill="#66727c" letter-spacing="4">THE MOW &amp; SNOW COMPANY</text>
+</svg>

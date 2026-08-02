@@ -1,0 +1,69 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    /* Senior-first: 19px body, generous line-height, no fluid shrinking. */
+    font-size: 19px;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-bg text-ink;
+    font-family: Georgia, Cambria, 'Times New Roman', serif;
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    @apply font-bold text-navy;
+    line-height: 1.2;
+  }
+
+  /* Visible focus everywhere — keyboard users are not an afterthought. */
+  :focus-visible {
+    outline: 4px solid #b0722a;
+    outline-offset: 2px;
+  }
+
+  a {
+    @apply text-navy;
+  }
+
+  /* Respect reduced motion. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .container-pc {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+
+  .prose-pc p {
+    @apply mb-5 max-w-prose;
+  }
+
+  .prose-pc ul {
+    @apply mb-5 max-w-prose list-disc space-y-2 pl-6;
+  }
+
+  .skip-link {
+    @apply absolute left-4 top-4 z-50 -translate-y-24 rounded-card bg-navy px-5 py-3 font-sans font-bold text-white focus:translate-y-0;
+  }
+}

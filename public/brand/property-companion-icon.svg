@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- glow of the lit window -->
+  <circle cx="60" cy="69" r="21" fill="#b0722a" opacity="0.18"/>
+  <!-- chimney -->
+  <rect x="79" y="30" width="9" height="16" fill="#16405f"/>
+  <!-- roof -->
+  <path d="M18,58 L60,22 L102,58" fill="none" stroke="#16405f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- walls -->
+  <path d="M28,54 L28,92 M92,54 L92,92" fill="none" stroke="#16405f" stroke-width="8" stroke-linecap="round"/>
+  <!-- lit window -->
+  <rect x="47" y="56" width="26" height="26" rx="4" fill="#b0722a"/>
+  <path d="M60,58 L60,80 M49,69 L71,69" stroke="#fdfcfa" stroke-width="3"/>
+  <!-- the mow-to-snow ground line: grass blades becoming snowdrifts -->
+  <path d="M6,102 L12,89 L18,102 L24,89 L30,102 L36,89 L42,102 Q50,87 58,102 Q68,86 78,102 Q92,88 104,102 L114,102"
+        fill="none" stroke="#16405f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
