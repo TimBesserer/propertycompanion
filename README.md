@@ -32,6 +32,19 @@ cp .env.example .env.local   # fill in the values below
 npm run dev                  # http://localhost:3000
 ```
 
+### Checks
+
+```bash
+npm run lint && npm run typecheck   # eslint + tsc --noEmit
+npm run test                        # vitest unit tests
+npm run build && npm run test:e2e   # playwright: public, accessibility, money paths
+npm run audit:invariants            # monthly-only pricing, no prepay, key confinement, private photos
+```
+
+`BUILDLOG.md` records what was built and why, prompt by prompt. `MANUAL-CHECKS.md` lists everything
+that needs a live service before launch. `docs/runbook.md` is the day-to-day operations guide and
+`docs/security-checklist.md` the security posture.
+
 ### Environment variables
 
 | Variable | Where to get it |
