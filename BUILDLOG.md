@@ -314,3 +314,67 @@ All seven public routes, static (`○` in the build output) except the two auth 
 | Cancel-request creates the staff-visible flag and confirms warmly | **Partly verified** — the action inserts into `cancel_requests` and emails staff; the success state is warm and shows the phone number. Live run deferred to MANUAL-CHECKS #7. |
 | Usable at 200% zoom; keyboard navigable; AA contrast | **Partly verified** — no fixed heights on text containers, 19px base, 52–60px targets, `aria-current` on nav, native `<details>` for confirmations, global 4px amber focus ring. Actual 200%-zoom and screen-reader passes are MANUAL-CHECKS #8. |
 | Build/lint/typecheck pass | **Verified** — build ✓ (23 routes), lint ✓, typecheck ✓. |
+
+---
+
+## Prompt 06 — Photo reports
+
+**Built**
+
+- `20260804000000_notifications.sql` — `notifications` (visit, dispatch event, profile, property,
+  kind, channel `email|sms`, status `queued|sent|failed|skipped|dry_run`, recipient, provider id,
+  error, payload, `dedupe_key` with a partial unique index, `sent_at`). Staff-only RLS.
+- `lib/actions/photos.ts` — `uploadVisitPhotos` (staff-asserted): 15 MB and MIME limits, then every
+  file is re-encoded through sharp to a 1600px display JPEG **and** a 400px `_thumb`, written to
+  `{property_id}/{visit_id}/{uuid}.jpg`, with a `visit_photos` row per photo and `kind` of
+  before/after/general. Plus `deleteVisitPhoto`, which removes the objects as well as the row.
+- `lib/actions/visits.ts` — `startVisit`, `saveVisitNote`, `completeVisit` (marks done, then fires
+  the report and reports back how many people got it), `skipVisit` (reason required, sends nothing),
+  `resendVisitReport`.
+- `lib/notifications/` — `log.ts` (`logNotification`, `alreadySent`), `recipients.ts`
+  (`recipientsForProperty` = owner + **active** family links; `channelsFor` = the one place channel
+  choice lives), `visit-report.ts` (the single entry point prompt 09 extends).
+- `lib/email/templates/VisitReport.tsx` — "{Type} done at {address}", completed time, the
+  client-visible note, and a big "See the photos" button to the visit URL. Family variant opens with
+  "Here's today's report from {first name}'s place." **No attachments, no embedded images.**
+- `components/admin/PhotoUploader.tsx` — camera-first (`capture="environment"`, `multiple`),
+  before/after/general selector, optional caption, explicit "Uploading n… don't close the page"
+  state.
+- `components/admin/VisitFlowControls.tsx` + `/admin/visits/[id]` — start, add photos, note with
+  per-visit-type quick-pick chips, Done (fires the report), or Skip behind a confirmation. The page
+  also shows the property's driveway/access notes and the per-recipient "sent ✓" log with a resend
+  button.
+- `components/portal/PhotoGallery.tsx` + the portal visit page — before/after pairs side by side and
+  labelled, singles full width, and a **CSS-only** (`:target`) full-screen lightbox with
+  Previous/Next/Close.
+
+**Decisions**
+
+- **EXIF is stripped by re-encoding, not by an explicit scrub.** sharp drops all metadata unless you
+  call `withMetadata()`, and `.rotate()` applies the orientation tag before it goes. I verified this
+  locally against the exact production pipeline rather than assuming it (see criteria below).
+- **The lightbox is `:target` CSS, not JavaScript.** It works with JS off, the browser Back button
+  closes it, Previous/Next are anchors so they're keyboard-navigable for free, and it adds zero
+  bytes of runtime.
+- **The report fires from the server action, not a DB trigger** (as the prompt specifies) — a
+  failure has to be visible to the person who just pressed Done. `completeVisit` returns the count
+  of people reached, and says so plainly when a visit is marked done with no photos on it.
+- **Idempotency is per person per channel** via `dedupe_key = visit_report:{visitId}:{profileId}:{channel}`,
+  with a partial unique index behind it. A previous **failure** is retryable; a success or dry run
+  is not.
+- **`channelsFor()` is the only place channel selection lives**, so prompt 09 adds SMS there and in
+  one branch of the delivery loop — no caller changes.
+- HEIC: sharp's prebuilt binaries generally lack libheif, so an HEIC upload is caught and reported
+  as *"couldn't be processed — try again, or take the photo as JPEG"* rather than failing silently.
+  In practice mobile Safari hands `<input type="file" accept="image/*">` a JPEG. Flagged in
+  MANUAL-CHECKS #9 to confirm on a real iPhone.
+
+**Acceptance criteria**
+
+| Criterion | Status |
+|---|---|
+| Staff uploads 3 photos → marks done → client + linked family each get the email → link opens the visit | **Deferred** — needs Supabase Storage + Resend. MANUAL-CHECKS #9. |
+| A family user from a different property cannot open that visit URL | **Verified by construction** — `/portal/visits/[id]` selects the visit through the **user-scoped** client, so RLS returns nothing and the page 404s before any URL is signed. Live proof is MANUAL-CHECKS #7/#9. |
+| **EXIF GPS is stripped from stored files** | **Verified** — ran the exact pipeline from `lib/actions/photos.ts` against a JPEG built with `withExif({ GPS: … })`: `BEFORE exif bytes: 230` → `AFTER exif bytes: 0`, resized 2400×1800 → 1600×1200. |
+| Before/after pair renders side by side and labelled | **Verified** — `PhotoGallery` pairs `before[i]` with `after[i]` into a `sm:grid-cols-2` figure with "Before"/"After" headings; the seeded eavestrough visit has exactly that pair. Visual confirmation in MANUAL-CHECKS #9. |
+| Build/lint/typecheck pass | **Verified** — build ✓, lint ✓, typecheck ✓. |

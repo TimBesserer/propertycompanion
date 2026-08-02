@@ -139,3 +139,23 @@ Sign in as each seeded user in turn.
 - iOS VoiceOver on portal home and a visit page.
 - Confirm 19px+ body everywhere and AA contrast, especially amber on white (amber is for buttons and
   accents; body text is navy or ink).
+
+## 9. Photo pipeline and the report email (prompt 06)
+
+1. Sign in as staff, open `/admin/visits/<id>` for a seeded scheduled visit.
+2. Press **Start**, then add three photos from a phone. Confirm the pending state appears and the
+   photos land.
+3. Confirm in Supabase Storage that each photo has a `…_thumb.jpg` sibling and the long edge is
+   1600px.
+4. **On a real iPhone**, check that `accept="image/*" capture="environment"` hands us JPEG rather
+   than HEIC. If HEIC does arrive, the upload reports it plainly — decide then whether to add
+   libheif support.
+5. Press **Done — send the report**. Expect the confirmation to name how many people were reached.
+6. Check Margaret's inbox **and** Sarah's: two emails, Sarah's opening with "Here's today's report
+   from Margaret's place." Neither contains an image attachment or a hotlinked photo.
+7. Tap "See the photos" → sign in → the visit page shows the photos.
+8. Open the seeded eavestrough visit: the before/after pair renders side by side and labelled.
+9. Tap a photo → the CSS lightbox opens full screen; Previous/Next work; the browser Back button
+   closes it.
+10. As Doug, open Margaret's visit URL directly → 404.
+11. Copy a signed photo URL, wait an hour, reload → it must be dead.

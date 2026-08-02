@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
-import { getVisitPhotos, photoAlt } from '@/lib/photos';
+import { getVisitPhotos } from '@/lib/photos';
+import { PhotoGallery } from '@/components/portal/PhotoGallery';
 import { PhoneLink } from '@/components/ui/PhoneLink';
 import { formatVisitDate, formatVisitTime, visitLabel, visitSummary } from '@/lib/visit-labels';
 
@@ -46,29 +47,16 @@ export default async function VisitDetailPage({ params }: { params: Promise<{ id
 
       <p className="mt-5 text-lg">{visit.client_visible_note || visitSummary(visit.visit_type)}</p>
 
-      {photos.length === 0 ? (
-        <p className="mt-8 rounded-card border border-line bg-white p-6">
-          No photos on this visit. If you were expecting some, call us and we’ll find out what happened —{' '}
-          <PhoneLink />.
-        </p>
-      ) : (
-        <ul className="mt-8 space-y-8">
-          {photos.map((photo) =>
-            photo.url ? (
-              <li key={photo.id}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- signed URL, expires in an hour */}
-                <img
-                  src={photo.url}
-                  alt={photoAlt(photo, visitLabel(visit.visit_type), dateLabel)}
-                  className="w-full rounded-card"
-                  loading="lazy"
-                />
-                {photo.caption ? <p className="mt-2 text-slate">{photo.caption}</p> : null}
-              </li>
-            ) : null,
-          )}
-        </ul>
-      )}
+      <div id="photos">
+        {photos.length === 0 ? (
+          <p className="mt-8 rounded-card border border-line bg-white p-6">
+            No photos on this visit. If you were expecting some, call us and we’ll find out what happened —{' '}
+            <PhoneLink />.
+          </p>
+        ) : (
+          <PhotoGallery photos={photos} visitTypeLabel={visitLabel(visit.visit_type)} dateLabel={dateLabel} />
+        )}
+      </div>
     </div>
   );
 }

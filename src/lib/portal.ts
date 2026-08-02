@@ -39,10 +39,13 @@ export async function activateFamilyInvites(profile: Profile): Promise<boolean> 
   try {
     const db = createAdminClient();
 
+    // Exact match on the lower-cased address, never ILIKE: `_` and `%` are
+    // legal in an email local part and would turn this lookup into a pattern
+    // match against other people's invites.
     const { data: pending } = await db
       .from('family_links')
       .select('id, property_id')
-      .ilike('invite_email', profile.email)
+      .eq('invite_email', profile.email.trim().toLowerCase())
       .eq('status', 'invited');
 
     if (!pending || pending.length === 0) return false;

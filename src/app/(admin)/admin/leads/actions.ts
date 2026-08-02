@@ -96,11 +96,10 @@ export async function convertLeadToMember(
   // adopt the row when they first sign in.
   let profileId: string | null = null;
   if (input.email) {
-    const { data: existing } = await supabase
-      .from('profiles')
-      .select('id')
-      .ilike('email', input.email)
-      .maybeSingle();
+    // Escape LIKE metacharacters — `_` is legal in an email local part and an
+    // unescaped ILIKE would match somebody else's profile.
+    const pattern = input.email.trim().replace(/[\\%_]/g, '\\$&');
+    const { data: existing } = await supabase.from('profiles').select('id').ilike('email', pattern).maybeSingle();
     profileId = existing?.id ?? null;
   }
 
