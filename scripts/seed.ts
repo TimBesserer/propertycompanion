@@ -66,6 +66,7 @@ async function upsertProperty(
   type: 'home' | 'cottage',
   routeOrder: number,
   notes: { driveway?: string; lawn?: string; access?: string },
+  sizeBand: 'standard' | 'large' | 'estate' = 'standard',
 ) {
   const { data: existing } = await db.from('properties').select('id').eq('address', address).maybeSingle();
 
@@ -75,6 +76,7 @@ async function upsertProperty(
     city: area === 'soo' ? 'Sault Ste. Marie' : 'Richards Landing',
     area,
     type,
+    size_band: sizeBand,
     route_order: routeOrder,
     driveway_notes: notes.driveway ?? null,
     lawn_notes: notes.lawn ?? null,
@@ -173,11 +175,21 @@ async function main() {
     lawn: 'Small front, larger back. Two maples, heavy leaf drop late October.',
     access: 'Side gate latch sticks. Margaret is usually home; knock if the porch light is on.',
   });
-  const dougHome = await upsertProperty(doug.id, '87 Korah Road', 'soo', 'home', 2, {
-    driveway: 'Single, long. Turnaround at the top — plenty of room to stack snow on the west side.',
-    lawn: 'Corner lot, boulevard included.',
-    access: 'Dog in the yard until 8am. Text before arriving.',
-  });
+  // Long driveway plus a corner lot — the Large band, so his price carries the
+  // flat $25 adder on top of the Seasons base.
+  const dougHome = await upsertProperty(
+    doug.id,
+    '87 Korah Road',
+    'soo',
+    'home',
+    2,
+    {
+      driveway: 'Single, long. Turnaround at the top — plenty of room to stack snow on the west side.',
+      lawn: 'Corner lot, boulevard included.',
+      access: 'Dog in the yard until 8am. Text before arriving.',
+    },
+    'large',
+  );
   const helenCottage = await upsertProperty(helen.id, '18 Hilton Beach Shore Road', 'st_joseph', 'cottage', 3, {
     driveway: 'Gravel, 60m. Not plowed in winter unless asked — add-on.',
     access: 'Key in the lockbox by the propane tank, code on file. Sump is in the crawlspace, hatch under the stairs.',
@@ -186,9 +198,9 @@ async function main() {
 
   console.log('\nMemberships');
   const m1 = await upsertMembership(margaretHome.id, 'seasons_plus', 19900, 'card');
-  const m2 = await upsertMembership(dougHome.id, 'seasons', 14500, 'etransfer');
+  const m2 = await upsertMembership(dougHome.id, 'seasons', 14500 + 2500, 'etransfer');
   const m3 = await upsertMembership(helenCottage.id, 'cottage_watch', 11500, 'etransfer');
-  console.log('  ✓ seasons_plus (card), seasons (e-transfer), cottage_watch (e-transfer)');
+  console.log('  ✓ seasons_plus (card), seasons + large band (e-transfer), cottage_watch (e-transfer)');
 
   console.log('\nFamily link');
   {

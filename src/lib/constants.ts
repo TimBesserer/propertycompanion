@@ -132,6 +132,56 @@ export function getTier(id: TierId): Tier {
   return tier;
 }
 
+export type SizeBandId = 'standard' | 'large' | 'estate';
+
+export type SizeBand = {
+  id: SizeBandId;
+  label: string;
+  /** Plain-language definition, shown under the picker in admin. */
+  definition: string;
+  /** Flat monthly adder in cents, on top of the tier base. Identical for Seasons and Seasons+. */
+  adderCents: number;
+};
+
+/**
+ * Published tier prices are for a Standard lot. The satellite measure plus a
+ * drive-by assigns one band, once, at the quote. The adder is flat and monthly,
+ * never a Stripe line item, and a member's price never moves mid-season.
+ * Cottage Watch is unaffected — it is quoted as a range already.
+ */
+export const SIZE_BANDS: readonly SizeBand[] = [
+  {
+    id: 'standard',
+    label: 'Standard',
+    definition: 'One- or two-car driveway, lawn under about 5,000 sq ft.',
+    adderCents: 0,
+  },
+  {
+    id: 'large',
+    label: 'Large',
+    definition: 'Double-wide or long driveway, or a lawn around 5,000–10,000 sq ft.',
+    adderCents: 2500,
+  },
+  {
+    id: 'estate',
+    label: 'Estate',
+    definition:
+      'Bigger than that. We may decline it for winter — “we’re full” protects the five-truck-hour storm cap.',
+    adderCents: 5000,
+  },
+] as const;
+
+export function getSizeBand(id: SizeBandId): SizeBand {
+  const band = SIZE_BANDS.find((b) => b.id === id);
+  if (!band) throw new Error(`Unknown size band: ${id}`);
+  return band;
+}
+
+/** Flat monthly adder in cents for a band. Unknown ids fall back to $0. */
+export function bandAdderCents(id: SizeBandId): number {
+  return SIZE_BANDS.find((b) => b.id === id)?.adderCents ?? 0;
+}
+
 /** Member-only add-on services. Prices pre-tax, in cents. */
 export const ADD_ONS = {
   handyman: {
@@ -192,6 +242,9 @@ export const COPY = {
   waitlistLine: 'We’re full this winter; you’re first on the spring list.',
   foundingLine: `Founding season ${PILOT.seasonLabel} · ${PILOT.memberCap} memberships only`,
   trustStrip: 'Insured · Police-checked · Billed monthly, never a season ahead',
+  /** The one and only size-band footnote. Render it, never retype it. */
+  sizeBandFootnote:
+    'Prices are for a standard city lot — a one- or two-car driveway and a typical lawn. Larger properties add a flat $25–50 a month; we confirm your exact price with a free quote before you join, and it never changes mid-season.',
 } as const;
 
 /** Plain-language help text shown beside the phone number on error states. */

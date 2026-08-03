@@ -275,3 +275,26 @@ St. Joseph Island is the first Cottage Watch member — use it. Screenshot each 
 8. **Cancel** — press the cancel button, confirm the staff alert, then reinstate.
 9. Run Lighthouse mobile on the production URL and record the numbers.
 10. Replace the placeholder phone number, redeploy, and confirm `npm run audit:invariants` is clean.
+
+---
+
+## 15. Size bands (prompt 11)
+
+The `size_band` column was added offline, so `src/types/database.types.ts` was **hand-patched** for
+it (`properties.size_band: string`). Once a project is linked, regenerate rather than trust the patch:
+
+```bash
+supabase db push                                    # applies 20260807000000_size_bands.sql
+supabase gen types typescript --project-id <ref> > src/types/database.types.ts
+npm run typecheck
+```
+
+Then check, in the app:
+
+- Existing property rows all read `standard` — nobody's monthly price moved.
+- `/admin/leads` → convert a lead as **Seasons + Large**: the price prefills **$170**; switching back
+  to Standard reprints **$145**; the saved property carries `size_band = 'large'`.
+- Converting to **Cottage Watch** shows no band picker at all.
+- `/admin/members/<id>` shows the band and edits it. Changing it says "the membership price didn't
+  change" and `monthly_price_cents` is untouched in the DB.
+- `/` and `/memberships` both show the size-band footnote; no Stripe price or line item was created.

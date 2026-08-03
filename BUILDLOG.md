@@ -651,3 +651,55 @@ that clears, the GM texts by hand and the app logs dry runs.
 | Real end-to-end dress rehearsal in production with a test member, screenshots | **Deferred** — needs the production stack. MANUAL-CHECKS #14 scripts it end to end using Tim's own cottage as the first Cottage Watch member. |
 | `grep -ri "555-0123" src/` returns nothing | **Not yet — and correctly so.** One hit, in `src/lib/constants.ts`, which is the single source of truth the prompt asked for. `npm run audit:invariants` proves it appears nowhere else and warns on every run until it is replaced. This is the last thing to change before launch. |
 | Build/lint/typecheck pass | **Verified** — build ✓, lint ✓, typecheck ✓, unit ✓, e2e ✓. |
+
+---
+
+## Prompt 11 — Size-band pricing retrofit
+
+**Built**
+
+- `SIZE_BANDS` + `bandAdderCents()` + `getSizeBand()` in `src/lib/constants.ts` — standard $0,
+  large +$25/mo, estate +$50/mo, each with the plain-language definition the GM reads on the
+  picker. The marketing footnote is one `COPY.sizeBandFootnote` constant; it appears exactly once
+  in `src/` and is rendered, never retyped.
+- Migration `20260807000000_size_bands.sql`: `properties.size_band text not null default 'standard'`
+  with a check constraint and a column comment. Existing rows read `standard`, so no price moves.
+- `SizeBandChoice` — a radio group wearing full-width 64px buttons, because it is used on a phone
+  with gloves half-off. Shared by the convert flow and the member page.
+- Convert flow: band picker between tier and price, **hidden for Cottage Watch**; the monthly price
+  prefills to tier base + band adder and recomputes when either changes, still editable.
+  `size_band` is Zod-validated server-side (defaults to `standard` when the picker is absent) and
+  stored on the property row.
+- Member detail: the band sits with the property notes and edits via `updatePropertySizeBand`,
+  which touches `size_band` only and reports "Band updated. The membership price didn't change —
+  edit it deliberately if it should."
+- Marketing: the footnote under the tier cards on `/`, and on `/memberships` an expanded panel —
+  the three bands, the flat adders through the shared `+ HST` formatter, and the promise that the
+  band is set once by the free quote. One new FAQ, "What if my driveway or lawn is bigger than
+  average?"
+- Seed: Doug's long-driveway corner lot is now `size_band: 'large'` at $170 (145 + 25), so the
+  admin screens and his seeded invoices render real band data.
+
+**Decisions**
+
+- **The adder lives in `monthly_price_cents`, not in a calculation.** The column records *why* the
+  price is what it is; the price itself is the number staff agreed to. That keeps the founding-rate
+  promise intact and means Stripe still sees one monthly number per member — no catalog price, no
+  line item, no subscription change.
+- **Editing a band never reprices.** A band edit is almost always a data correction, and a silent
+  mid-season repricing would break the one thing the whole business is sold on.
+- **Types were hand-patched, and it is logged.** No project is linked, so `size_band` was added to
+  `src/types/database.types.ts` by hand as a temporary measure; MANUAL-CHECKS #15 carries the
+  `supabase gen types` command that replaces it.
+
+**Acceptance criteria**
+
+| Criterion | Status |
+|---|---|
+| Seasons + Large prefills $170; back to Standard reprices to $145; property saves `size_band = 'large'` | **Verified in code** — `prefillDollars()` is tier base + `bandAdderCents()`; the action writes the parsed band. Live click-through is MANUAL-CHECKS #15. |
+| Cottage Watch convert flow shows no band field | **Verified** — the picker is not rendered for `cottage_watch`, and the action forces `standard`. |
+| Member detail shows and edits the band without changing `monthly_price_cents` | **Verified** — `updatePropertySizeBand` updates one column. |
+| Footnote on `/` and `/memberships` from one `COPY` constant | **Verified** — `grep -rn "Prices are for a standard city lot" src/` → 1 hit, in `constants.ts`. |
+| Migration applies cleanly; existing rows read `standard`; seed runs end to end | **Deferred** — needs a linked project. MANUAL-CHECKS #15. |
+| `npm run audit:invariants` passes; no non-monthly Stripe price | **Verified** — invariants hold (the pre-existing placeholder-phone warning is unchanged). |
+| Build/lint/typecheck pass | **Verified** — build ✓, lint ✓, typecheck ✓, unit `40 passed`. |

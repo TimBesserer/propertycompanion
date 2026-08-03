@@ -58,6 +58,8 @@ const convertSchema = z.object({
   area: z.enum(['soo', 'st_joseph']),
   property_type: z.enum(['home', 'cottage']),
   tier: z.enum(['seasons', 'seasons_plus', 'cottage_watch']),
+  // Cottage Watch hides the picker, so an absent value means Standard.
+  size_band: z.enum(['standard', 'large', 'estate']).default('standard'),
   monthly_price_dollars: z.coerce.number().min(1).max(2000),
 });
 
@@ -82,6 +84,7 @@ export async function convertLeadToMember(
     area: formData.get('area'),
     property_type: formData.get('property_type'),
     tier: formData.get('tier'),
+    size_band: formData.get('size_band') ?? undefined,
     monthly_price_dollars: formData.get('monthly_price_dollars'),
   });
 
@@ -127,6 +130,7 @@ export async function convertLeadToMember(
       city: input.area === 'soo' ? 'Sault Ste. Marie' : null,
       area: input.area,
       type: input.property_type,
+      size_band: input.tier === 'cottage_watch' ? 'standard' : input.size_band,
     })
     .select('id')
     .single();

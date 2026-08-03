@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { ButtonLink } from '@/components/ui/Button';
 import { PhoneLink } from '@/components/ui/PhoneLink';
 import { tierPriceLabel } from '@/components/marketing/TierCards';
-import { ADD_ONS, COPY, NEVER_OFFERED, PILOT, TIERS } from '@/lib/constants';
+import { ADD_ONS, COPY, NEVER_OFFERED, PILOT, SIZE_BANDS, TIERS } from '@/lib/constants';
 import { formatCentsShort, formatMonthly, formatWithTaxSuffix, breakdown, formatCents } from '@/lib/money';
 
 export const metadata: Metadata = {
@@ -62,6 +62,28 @@ export default function MembershipsPage() {
             </section>
           ))}
         </div>
+
+        {/* Lot size explained */}
+        <section className="mt-12 rounded-card border border-line bg-white p-7">
+          <h2 className="text-2xl">If your property is bigger than average</h2>
+          <p className="mt-3 max-w-prose">{COPY.sizeBandFootnote}</p>
+          <dl className="mt-5 max-w-prose space-y-4">
+            {SIZE_BANDS.map((band) => (
+              <div key={band.id}>
+                <dt className="font-sans text-lg font-bold text-navy">
+                  {band.label}
+                  {band.adderCents === 0 ? ' — the published price' : ` — add ${formatMonthly(band.adderCents)}`}
+                </dt>
+                <dd>{band.definition}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-5 max-w-prose">
+            We measure the lot from the satellite photo and drive past before we quote you, so the band is set once,
+            before you join. After that your bill doesn’t move — same number every month, and never a change in the
+            middle of a season.
+          </p>
+        </section>
 
         {/* HST explained */}
         <section className="mt-12 rounded-card border border-line bg-white p-7">

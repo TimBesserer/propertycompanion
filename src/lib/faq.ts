@@ -46,6 +46,10 @@ export const FAQS: Faq[] = [
     a: 'Yes. Prices are shown plus HST, the same way every other trade in town quotes. Your invoice shows the monthly amount, the 13% HST line and the total, so there is never a surprise at the bottom of the page.',
   },
   {
+    q: 'What if my driveway or lawn is bigger than average?',
+    a: 'The published prices are for a standard city lot — a one- or two-car driveway and a typical lawn. A double-wide or long driveway adds a flat $25 a month, and a really big property adds $50. That’s the whole list; there’s nothing else on top. We measure the lot and drive past before we quote you, so you know your exact price before you join, and it doesn’t change in the middle of a season.',
+  },
+  {
     q: 'How do I cancel?',
     a: 'Call us, or press the cancel button in your member portal. We stop at the end of the month you’re in and you pay for the work already done, nothing more. No retention calls, no hoops, no exit fee. We’d rather part on good terms and have you tell a neighbour we were fair.',
   },

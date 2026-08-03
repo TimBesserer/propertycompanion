@@ -7,12 +7,13 @@ import { Button } from '@/components/ui/Button';
 import { Input, Select, Textarea } from '@/components/ui/Input';
 import { Label } from '@/components/ui/Label';
 import { AttachBilling } from '@/components/admin/AttachBilling';
+import { SizeBandForm } from '@/components/admin/SizeBandForm';
 import { updateMembership, updatePropertyNotes } from '@/lib/actions/schedule';
 import { setRouteOrder } from '@/lib/actions/dispatch';
 import { resendSetupLink } from '@/lib/actions/billing';
-import { formatCents, formatMonthly } from '@/lib/money';
+import { formatCents, formatCentsShort, formatMonthly } from '@/lib/money';
 import { formatVisitDate, visitLabel, visitStatusLabel } from '@/lib/visit-labels';
-import { TIERS } from '@/lib/constants';
+import { getSizeBand, TIERS, type SizeBandId } from '@/lib/constants';
 import { AREA_LABELS, type Area } from '@/types/domain';
 
 export const metadata: Metadata = { title: 'Member', robots: { index: false } };
@@ -42,6 +43,7 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
     ]);
 
   const membership = memberships?.[0] ?? null;
+  const band = getSizeBand((property.size_band ?? 'standard') as SizeBandId);
   const phoneDigits = owner?.phone?.replace(/[^\d+]/g, '') ?? '';
 
   return (
@@ -137,6 +139,16 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
             Save notes
           </Button>
         </form>
+
+        <div className="mt-6 border-t border-line pt-5">
+          <p className="font-sans text-lg">
+            Size band: <strong className="text-navy">{band.label}</strong>
+            {band.adderCents > 0 ? ` · +${formatCentsShort(band.adderCents)}/mo in the price` : ' · no adder'}
+          </p>
+          <div className="mt-3">
+            <SizeBandForm propertyId={property.id} current={band.id} />
+          </div>
+        </div>
       </section>
 
       {/* Membership */}

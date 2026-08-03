@@ -61,6 +61,7 @@ export type Database = {
           city: string | null;
           area: string;
           type: string;
+          size_band: string;
           driveway_notes: string | null;
           lawn_notes: string | null;
           access_notes: string | null;
@@ -75,6 +76,7 @@ export type Database = {
           city?: string | null;
           area?: string;
           type?: string;
+          size_band?: string;
           driveway_notes?: string | null;
           lawn_notes?: string | null;
           access_notes?: string | null;
@@ -89,6 +91,7 @@ export type Database = {
           city?: string | null;
           area?: string;
           type?: string;
+          size_band?: string;
           driveway_notes?: string | null;
           lawn_notes?: string | null;
           access_notes?: string | null;

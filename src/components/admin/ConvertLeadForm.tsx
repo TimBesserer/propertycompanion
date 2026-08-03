@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/Button';
 import { Input, Select } from '@/components/ui/Input';
 import { Label } from '@/components/ui/Label';
 import { convertLeadToMember, type AdminActionState } from '@/app/(admin)/admin/leads/actions';
-import { TIERS, type TierId } from '@/lib/constants';
+import { SizeBandChoice } from '@/components/admin/SizeBandChoice';
+import { bandAdderCents, TIERS, type SizeBandId, type TierId } from '@/lib/constants';
 
 function Submit() {
   const { pending } = useFormStatus();
@@ -27,6 +28,13 @@ export type ConvertLeadDefaults = {
   tier: TierId;
 };
 
+/** Tier base + the flat band adder. Cottage Watch has no band. */
+function prefillDollars(tier: TierId, band: SizeBandId): string {
+  const base = TIERS.find((t) => t.id === tier)?.monthlyCents ?? 14500;
+  const adder = tier === 'cottage_watch' ? 0 : bandAdderCents(band);
+  return String((base + adder) / 100);
+}
+
 /**
  * Prefills from the tier defaults but every field stays editable — quotes vary
  * by driveway, and the founding rate we shook hands on is the one that counts.
@@ -34,12 +42,17 @@ export type ConvertLeadDefaults = {
 export function ConvertLeadForm({ defaults }: { defaults: ConvertLeadDefaults }) {
   const [state, formAction] = useActionState<AdminActionState, FormData>(convertLeadToMember, { ok: false });
   const [tier, setTier] = useState<TierId>(defaults.tier);
-  const [price, setPrice] = useState<string>(String((TIERS.find((t) => t.id === defaults.tier)?.monthlyCents ?? 14500) / 100));
+  const [band, setBand] = useState<SizeBandId>('standard');
+  const [price, setPrice] = useState<string>(prefillDollars(defaults.tier, 'standard'));
 
   function onTierChange(next: TierId) {
     setTier(next);
-    const tierDef = TIERS.find((t) => t.id === next);
-    if (tierDef) setPrice(String(tierDef.monthlyCents / 100));
+    setPrice(prefillDollars(next, band));
+  }
+
+  function onBandChange(next: SizeBandId) {
+    setBand(next);
+    setPrice(prefillDollars(tier, next));
   }
 
   if (state.ok) {
@@ -114,6 +127,11 @@ export function ConvertLeadForm({ defaults }: { defaults: ConvertLeadDefaults })
             ))}
           </Select>
         </div>
+        {tier === 'cottage_watch' ? null : (
+          <div className="sm:col-span-2">
+            <SizeBandChoice name="size_band" value={band} onChange={onBandChange} idPrefix={defaults.leadId} />
+          </div>
+        )}
         <div>
           <Label htmlFor={`pr-${defaults.leadId}`} hint="Dollars per month, before HST.">
             Monthly price

@@ -163,6 +163,9 @@ export default function HomePage() {
             <TierCards />
           </div>
           <p className="mx-auto mt-6 max-w-3xl text-center font-sans text-[17px] text-slate">
+            {COPY.sizeBandFootnote}
+          </p>
+          <p className="mx-auto mt-4 max-w-3xl text-center font-sans text-[17px] text-slate">
             Member add-ons: handyman small jobs ({formatCentsShort(ADD_ONS.handyman.hourlyCents)}/hr + HST, one-hour
             minimum, grab bars to furnace filters) · junk &amp; downsizing runs (from{' '}
             {formatCentsShort(ADD_ONS.junk.loads[0].cents)} + HST a load, disposal included) · Christmas lights ·

@@ -147,6 +147,53 @@ export async function updatePropertyNotes(formData: FormData): Promise<void> {
   revalidatePath(`/admin/members/${propertyId}`);
 }
 
+const sizeBandSchema = z.object({
+  propertyId: z.string().uuid(),
+  size_band: z.enum(['standard', 'large', 'estate']),
+});
+
+/**
+ * Fixing the band is a data correction, not a repricing. We never touch
+ * monthly_price_cents here — a member's price does not move mid-season, and the
+ * founding rate we shook hands on stands until somebody edits it deliberately.
+ */
+export async function updatePropertySizeBand(
+  _prev: ScheduleActionState | undefined,
+  formData: FormData,
+): Promise<ScheduleActionState> {
+  await assertStaff();
+
+  const parsed = sizeBandSchema.safeParse({
+    propertyId: formData.get('propertyId'),
+    size_band: formData.get('size_band'),
+  });
+  if (!parsed.success) return { ok: false, message: 'Pick a band.' };
+
+  const db = createAdminClient();
+  const { data: before } = await db
+    .from('properties')
+    .select('size_band')
+    .eq('id', parsed.data.propertyId)
+    .maybeSingle();
+
+  const { error } = await db
+    .from('properties')
+    .update({ size_band: parsed.data.size_band })
+    .eq('id', parsed.data.propertyId);
+
+  if (error) return { ok: false, message: `Couldn’t save the band: ${error.message}` };
+
+  revalidatePath(`/admin/members/${parsed.data.propertyId}`);
+
+  const changed = (before?.size_band ?? 'standard') !== parsed.data.size_band;
+  return {
+    ok: true,
+    message: changed
+      ? 'Band updated. The membership price didn’t change — edit it deliberately if it should.'
+      : 'Band saved. Nothing changed.',
+  };
+}
+
 const membershipSchema = z.object({
   membershipId: z.string().uuid(),
   tier: z.enum(['seasons', 'seasons_plus', 'cottage_watch']),
