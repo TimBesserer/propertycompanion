@@ -75,8 +75,8 @@ describe('visit labels — no raw enum ever reaches a client', () => {
 });
 
 describe('the phone number lives in exactly one constant', () => {
-  it('is the placeholder until launch', () => {
-    expect(BUSINESS.phone).toBe('705-555-0123');
-    expect(BUSINESS.phoneHref).toBe('tel:+17055550123');
+  it('is the real business line', () => {
+    expect(BUSINESS.phone).toBe('(249) 493-4131');
+    expect(BUSINESS.phoneHref).toBe('tel:+12494934131');
   });
 });

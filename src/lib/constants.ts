@@ -9,9 +9,8 @@ export const BUSINESS = {
   tagline: 'The Mow & Snow Company',
   legalArea: 'Sault Ste. Marie & St. Joseph Island, Ontario',
   serviceAreas: ['Sault Ste. Marie', 'St. Joseph Island'],
-  /** TODO(launch): replace with the real number before go-live — prompt 10 greps for 555-0123. */
-  phone: '705-555-0123',
-  phoneHref: 'tel:+17055550123',
+  phone: '(249) 493-4131',
+  phoneHref: 'tel:+12494934131',
   hours: '7am–9pm, seven days',
   email: 'hello@propertycompanion.ca',
   etransferEmail: 'hello@propertycompanion.ca',

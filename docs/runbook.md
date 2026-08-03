@@ -63,8 +63,9 @@ lands in the inbox, not promotions or spam.
 
 ### Twilio (only when SMS goes live)
 
-1. Buy a Canadian number in the **705** area code. Buy it **voice + SMS capable**, not SMS-only —
-   see the next section for why.
+1. The business number is **(249) 493-4131** (`+12494934131`) — a Twilio number, voice + SMS
+   capable. It is the number on the website, the number texts come from, and the number members
+   call back. See the next section for the voice side.
 2. Complete A2P 10DLC brand and campaign registration. Allow days, not hours.
 3. Point the number's inbound webhook at `https://<domain>/api/webhooks/twilio`.
 4. Only then set `SMS_DRY_RUN=false` in production. Leave it `true` in preview, always.
@@ -84,19 +85,19 @@ The number does not answer calls itself — it forwards to the GM's cell.
    <?xml version="1.0" encoding="UTF-8"?>
    <Response>
      <Say voice="Polly.Joanna">One moment. Connecting you to the Property Companion, a Mow and Snow Company.</Say>
-     <Dial timeout="25" callerId="+1705XXXXXXX">+1705XXXXXXX</Dial>
+     <Dial timeout="25" callerId="+12494934131">+1705XXXXXXX</Dial>
      <Say voice="Polly.Joanna">Sorry, we could not reach anyone. Please leave a message after the tone and we will call you back today.</Say>
      <Record maxLength="120" transcribe="false" />
    </Response>
    ```
 
-   `callerId` must be the **Twilio** number (Twilio only allows numbers you own or have verified).
-   The `<Dial>` target is the GM's cell. Keep the greeting one short sentence — the caller is
-   standing in a driveway.
-2. Phone Numbers → the 705 number → **Voice Configuration** → *A call comes in* → **TwiML Bin** →
-   `voice-forward-gm`. Save.
-3. Set the same number as `BUSINESS.phone` in `src/lib/constants.ts` so the marketing site, the
-   emails and the texts all show one number. Prompt 10's `grep for 555` check covers this.
+   `callerId` is already the Twilio number `+12494934131` (Twilio only allows numbers you own or
+   have verified). The `<Dial>` target (`+1705XXXXXXX` above) is the GM's cell — replace it with
+   the real cell. Keep the greeting one short sentence — the caller is standing in a driveway.
+2. Phone Numbers → **(249) 493-4131** → **Voice Configuration** → *A call comes in* → **TwiML Bin**
+   → `voice-forward-gm`. Save.
+3. `BUSINESS.phone` in `src/lib/constants.ts` is already set to (249) 493-4131, so the marketing
+   site, the emails and the texts all show this one number.
 4. Test from a phone that is not the GM's: call the number, confirm it rings the cell, hang up and
    confirm the missed call shows the **caller's** number. Then let it ring out and confirm the
    voicemail recording lands in Twilio → Monitor → Logs → Calls.
