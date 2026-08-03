@@ -7,7 +7,7 @@ Build the full Supabase schema and authentication. The data model in CLAUDE.md i
 One migration for the core schema. Tables (all with `id uuid pk default gen_random_uuid()`, `created_at`, `updated_at` + trigger):
 
 1. **profiles** — `user_id uuid references auth.users unique`, `role text check in ('client','family','staff') default 'client'`, `full_name`, `phone`, `email`, `contact_pref text check in ('text','email','phone') default 'text'`. Auto-created by trigger on auth.users insert.
-2. **properties** — `owner_id → profiles`, `address`, `city`, `area text check in ('soo','st_joseph')`, `type text check in ('home','cottage')`, `driveway_notes`, `lawn_notes`, `access_notes`, `route_order int` (position on the plow route).
+2. **properties** — `owner_id → profiles`, `address`, `city`, `area text check in ('soo','st_joseph')`, `type text check in ('home','cottage')`, `size_band text check in ('standard','large','estate') default 'standard'` (set at quote; drives the flat pricing adder), `driveway_notes`, `lawn_notes`, `access_notes`, `route_order int` (position on the plow route).
 3. **memberships** — `property_id`, `tier text check in ('seasons','seasons_plus','cottage_watch')`, `monthly_price_cents int`, `status text check in ('pending','active','paused','cancelled') default 'pending'`, `billing_method text check in ('card','etransfer')`, `stripe_customer_id`, `stripe_subscription_id`, `started_on date`, `ended_on date`, `is_founding boolean default true`.
 4. **dispatch_events** — `event_date date`, `trigger_note text` ("7 cm overnight"), `status text check in ('planned','in_progress','done')`.
 5. **visits** — `property_id`, `dispatch_event_id nullable`, `visit_type text check in ('mow','fertilize','leaf_cleanup','eavestrough','snow','cottage_check','handyman','junk','christmas_lights','other')`, `status text check in ('scheduled','dispatched','in_progress','done','skipped') default 'scheduled'`, `scheduled_for timestamptz`, `completed_at timestamptz`, `tech_notes text`, `client_visible_note text`.
@@ -33,7 +33,7 @@ Indexes on every FK and on `visits(property_id, completed_at desc)`, `leads(stat
 - **Magic link only** (email OTP). `/login`: one email field, large type, "We'll email you a sign-in link. No password to remember." + PhoneLink fallback. Handle the callback route; sensible error states that include the phone number.
 - Middleware: `/portal/*` requires session; `/admin/*` requires session + `role = 'staff'` (checked server-side, not middleware-only). Non-staff hitting /admin → redirect to /portal.
 - Post-login routing by role: staff → /admin, client/family → /portal.
-- `scripts/seed.ts`: creates a staff user (from env SEED_STAFF_EMAIL), 3 demo clients with properties across all three tiers, one family link, a dispatch event with completed visits + placeholder photos, and sample invoices — so every later prompt has data to render.
+- `scripts/seed.ts`: creates a staff user (from env SEED_STAFF_EMAIL), 3 demo clients with properties across all three tiers (at least one with `size_band = 'large'`), one family link, a dispatch event with completed visits + placeholder photos, and sample invoices — so every later prompt has data to render.
 - Generate `src/types/database.types.ts` via `supabase gen types typescript` and document the command in the README.
 
 ## Acceptance criteria

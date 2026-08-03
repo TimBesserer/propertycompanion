@@ -6,6 +6,7 @@ Monthly billing, **after the work, never a season ahead**. Two rails: Stripe car
 
 - CAD only, integer cents. **Every Stripe price is `interval: month`** — creating any non-monthly or prepaid price is a bug.
 - Membership prices are per-member (founding rates vary); use per-subscription price overrides or one price object per membership created at attach time — don't force members onto shared fixed prices for Cottage Watch's $95–135 range.
+- A member's `monthly_price_cents` already **includes** their size-band adder (set at convert time, prompt 04). Stripe sees one monthly number per member — bands never create separate catalog prices, line items, or mid-season price changes.
 - Tax: **we charge 13% HST — `TAX_ENABLED` defaults to `true`.** Apply a 13% Ontario HST tax rate (manual Stripe tax rate is fine; Stripe Tax optional) on every subscription and one-off invoice, both rails — e-transfer invoices show the HST line too. Membership prices in the DB are pre-tax; invoices show subtotal + HST + total. The flag stays only as an emergency off-switch, no code change to flip.
 - Webhooks are the source of truth; the app reads the DB only.
 

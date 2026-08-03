@@ -52,8 +52,8 @@ assets/brand/             # logo SVGs (copy into public/ as needed)
 ## Data model (source of truth: supabase/migrations/)
 
 - **profiles** — extends auth.users. `role: 'client' | 'family' | 'staff'`. Phone, name, contact prefs.
-- **properties** — address, type `'home' | 'cottage'`, area (Soo / St. Joe's), driveway/lawn notes for quoting, gate/access notes. Owned by a client profile.
-- **memberships** — property ↔ tier (`seasons | seasons_plus | cottage_watch`), monthly price in cents (price is set per member, founding rates are honoured for year one of full service), status (`active | paused | cancelled`), `stripe_subscription_id` nullable (null = e-transfer member), start/end dates.
+- **properties** — address, type `'home' | 'cottage'`, area (Soo / St. Joe's), `size_band: 'standard' | 'large' | 'estate'` (assigned once at the quote; drives the flat pricing adder), driveway/lawn notes for quoting, gate/access notes. Owned by a client profile.
+- **memberships** — property ↔ tier (`seasons | seasons_plus | cottage_watch`), monthly price in cents = tier base + size-band adder ($0 / $25 / $50 — `SIZE_BANDS` in `lib/constants.ts`; price is set per member at convert time, founding rates are honoured for year one of full service, and a member's price never changes mid-season), status (`active | paused | cancelled`), `stripe_subscription_id` nullable (null = e-transfer member), start/end dates.
 - **visits** — property, type (`mow | fertilize | leaf_cleanup | eavestrough | snow | walkway | cottage_check | handyman | junk | other`), status (`scheduled | dispatched | in_progress | done | skipped`), scheduled_for, completed_at, tech notes, dispatch_event_id nullable.
 - **dispatch_events** — a storm/route run: date, trigger (e.g. "7 cm overnight"), status. One event fans out to many visits.
 - **visit_photos** — visit, storage path, caption, sort order. Bucket is **private**; access via signed URLs only.

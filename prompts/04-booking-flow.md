@@ -18,7 +18,7 @@ Build the founding-spot reservation flow: public form → lead in DB → email t
 ## Admin review queue (`/admin/leads`)
 
 - Table/list of leads newest-first, status chips (new / contacted / quoted / won / lost), tap to expand: full details, editable notes, status buttons, `tel:` and `mailto:` links.
-- "Won" action opens a convert flow: creates profile (if email present, else records phone-only client and staff can add email later), property, and a `pending` membership with tier + monthly price fields prefilled from the tier defaults but editable (quotes vary by driveway). Don't wire billing yet — prompt 07 attaches Stripe.
+- "Won" action opens a convert flow: creates profile (if email present, else records phone-only client and staff can add email later), property, and a `pending` membership. Staff pick the property's **size band** (Standard / Large / Estate — three big buttons, from `SIZE_BANDS`), and the monthly price prefills to **tier base + band adder** ($0/$25/$50), recomputing when tier or band changes but staying editable — the founding rate we shook hands on is the one that counts. The band is stored on the property. Don't wire billing yet — prompt 07 attaches Stripe.
 - Counter on the admin nav: "{n} new leads". Show total won vs the 25-member cap; at 25, surface the stop-selling banner: "Route is full — start the spring waitlist."
 - Waitlist mode toggle (site setting in a `settings` table, staff-editable): when on, `/reserve` heading and CTA copy switch to spring-waitlist language ("We're full this winter; you're first on the spring list.") — same form, leads flagged `service_interest = waitlist:{tier}`.
 

@@ -19,5 +19,6 @@ Ordered, self-contained prompts for building the Property Companion platform wit
 | 08 | 08-admin-dashboard.md | Members, visit logging, dispatch, gates | 04–07 |
 | 09 | 09-notifications.md | Twilio SMS + review/referral campaigns | 06, 08 |
 | 10 | 10-launch.md | Tests, audits, deploy | all |
+| 11 | 11-size-bands.md | Retrofit: size-band pricing (Standard / Large / Estate) | 02–08 |
 
-Minimum viable pilot = 01–08 (SMS can start as email + manual texting from the GM's phone). 09 removes the manual texting; 10 is the launch gate — don't take real members before it passes.
+Prompt 11 retrofits size-band pricing onto an **already-built** app; fresh builds don't need it — the band spec is baked into prompts 02–08, so RUN-ALL picks it up automatically. Minimum viable pilot = 01–08 (SMS can start as email + manual texting from the GM's phone). 09 removes the manual texting; 10 is the launch gate — don't take real members before it passes.
