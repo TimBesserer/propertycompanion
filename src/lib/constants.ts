@@ -137,7 +137,7 @@ export type SizeBandId = 'standard' | 'large' | 'estate';
 export type SizeBand = {
   id: SizeBandId;
   label: string;
-  /** Plain-language definition, shown under the picker in admin. */
+  /** Plain-language definition. Public — shown on /memberships and under the picker in admin. */
   definition: string;
   /** Flat monthly adder in cents, on top of the tier base. Identical for Seasons and Seasons+. */
   adderCents: number;
@@ -165,8 +165,7 @@ export const SIZE_BANDS: readonly SizeBand[] = [
   {
     id: 'estate',
     label: 'Estate',
-    definition:
-      'Bigger than that. We may decline it for winter — “we’re full” protects the five-truck-hour storm cap.',
+    definition: 'Anything bigger — a long rural driveway, a circular drive, or a lawn over about 10,000 sq ft.',
     adderCents: 5000,
   },
 ] as const;
