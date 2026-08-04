@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { FaqList } from '@/components/marketing/FaqList';
+import { JsonLd } from '@/components/marketing/JsonLd';
 import { PhoneLink } from '@/components/ui/PhoneLink';
 import { FAQS } from '@/lib/faq';
+import { faqPageJsonLd } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Questions people ask',
@@ -13,6 +15,7 @@ export const metadata: Metadata = {
 export default function FaqPage() {
   return (
     <div className="py-12">
+      <JsonLd data={faqPageJsonLd(FAQS)} />
       <div className="container-pc">
         <header className="mx-auto max-w-3xl text-center">
           <h1 className="text-4xl">Questions people ask</h1>

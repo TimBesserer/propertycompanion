@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import { ButtonLink } from '@/components/ui/Button';
 import { PhoneLink } from '@/components/ui/PhoneLink';
 import { tierPriceLabel } from '@/components/marketing/TierCards';
+import { JsonLd } from '@/components/marketing/JsonLd';
 import { getTier } from '@/lib/constants';
+import { cottageWatchJsonLd } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Cottage Watch on St. Joseph Island',
@@ -38,6 +40,8 @@ export default function CottageWatchPage() {
   const tier = getTier('cottage_watch');
 
   return (
+    <>
+      <JsonLd data={cottageWatchJsonLd()} />
     <div className="py-12">
       <div className="container-pc">
         <header className="mx-auto max-w-3xl text-center">
@@ -132,5 +136,6 @@ export default function CottageWatchPage() {
         </section>
       </div>
     </div>
+    </>
   );
 }

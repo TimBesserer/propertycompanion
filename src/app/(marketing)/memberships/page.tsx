@@ -2,8 +2,10 @@ import type { Metadata } from 'next';
 import { ButtonLink } from '@/components/ui/Button';
 import { PhoneLink } from '@/components/ui/PhoneLink';
 import { tierPriceLabel } from '@/components/marketing/TierCards';
+import { JsonLd } from '@/components/marketing/JsonLd';
 import { ADD_ONS, COPY, NEVER_OFFERED, PILOT, SIZE_BANDS, TIERS } from '@/lib/constants';
 import { formatCentsShort, formatMonthly, formatWithTaxSuffix } from '@/lib/money';
+import { membershipsJsonLd } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Memberships & prices',
@@ -17,6 +19,7 @@ export default function MembershipsPage() {
 
   return (
     <div className="py-12">
+      <JsonLd data={membershipsJsonLd()} />
       <div className="container-pc">
         <header className="mx-auto max-w-3xl text-center">
           <h1 className="text-4xl">Memberships</h1>
