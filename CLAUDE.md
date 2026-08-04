@@ -89,7 +89,7 @@ Type: Georgia (serif) for body at **19px base**; Helvetica/Arial (sans) for head
 2. **Photo reports are the product.** Every visit ends with photos. The portal timeline and the family share are first-class, not afterthoughts.
 3. **Senior-first accessibility.** WCAG AA minimum. 19px base font, large tap targets, high contrast, no low-contrast grey-on-white. Magic-link auth only — no passwords. The phone number is an escape hatch on every page and every error state.
 4. **Family opt-in privacy.** Photos/visits are visible to a family member only after the client links them. Family never see billing.
-5. **CAD everywhere, plus HST.** Prices in cents in the DB. **Decision (Aug 2026): we charge 13% HST from day one** — registered voluntarily, priced plus HST like the rest of the market. Displayed prices say "+ HST"; invoices show the HST line. Keep it behind `TAX_ENABLED` (default `true`) so it stays configurable, but do not build any tax-free pricing path into the UI.
+5. **CAD everywhere, plus HST.** Prices in cents in the DB. We charge 13% HST from day one. Displayed prices say "+ HST"; invoices show the HST line. Keep it behind `TAX_ENABLED` (default `true`) as an emergency off-switch, but do not build any tax-free pricing path into the UI.
 6. **Cancel anytime** must be real: a cancel path in the portal that flags staff, no dark patterns, no retention hoops.
 7. **Ontario compliance guardrails in copy:** no pesticide/spraying services (needs a licensed exterminator), no regulated trades. Don't add service types that cross that line.
 

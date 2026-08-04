@@ -3,7 +3,7 @@ import { ButtonLink } from '@/components/ui/Button';
 import { PhoneLink } from '@/components/ui/PhoneLink';
 import { tierPriceLabel } from '@/components/marketing/TierCards';
 import { ADD_ONS, COPY, NEVER_OFFERED, PILOT, SIZE_BANDS, TIERS } from '@/lib/constants';
-import { formatCentsShort, formatMonthly, formatWithTaxSuffix, breakdown, formatCents } from '@/lib/money';
+import { formatCentsShort, formatMonthly, formatWithTaxSuffix } from '@/lib/money';
 
 export const metadata: Metadata = {
   title: 'Memberships & prices',
@@ -14,7 +14,6 @@ export const metadata: Metadata = {
 
 export default function MembershipsPage() {
   const seasons = TIERS[0];
-  const example = breakdown(seasons.monthlyCents);
 
   return (
     <div className="py-12">
@@ -83,29 +82,6 @@ export default function MembershipsPage() {
             before you join. After that your bill doesn’t move — same number every month, and never a change in the
             middle of a season.
           </p>
-        </section>
-
-        {/* HST explained */}
-        <section className="mt-12 rounded-card border border-line bg-white p-7">
-          <h2 className="text-2xl">About the HST</h2>
-          <p className="mt-3">
-            Prices are shown plus HST, the same way every trade in town quotes. Your invoice shows the three lines and
-            nothing else — no fuel surcharge, no storm surcharge, no administration fee.
-          </p>
-          <dl className="mt-5 max-w-sm font-sans">
-            <div className="flex justify-between border-b border-line py-2">
-              <dt>{seasons.name} membership</dt>
-              <dd>{formatCents(example.subtotalCents)}</dd>
-            </div>
-            <div className="flex justify-between border-b border-line py-2">
-              <dt>{example.taxLabel}</dt>
-              <dd>{formatCents(example.taxCents)}</dd>
-            </div>
-            <div className="flex justify-between py-2 font-bold text-navy">
-              <dt>Total each month</dt>
-              <dd>{formatCents(example.totalCents)}</dd>
-            </div>
-          </dl>
         </section>
 
         {/* Add-ons */}

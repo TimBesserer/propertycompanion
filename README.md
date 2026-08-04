@@ -77,7 +77,7 @@ supabase gen types typescript --project-id <project-ref> > src/types/database.ty
 ### Stripe setup
 
 Products/prices are created by `scripts/stripe-setup.ts` (built in prompt 07):
-Seasons **$145/mo**, Seasons+ **$199/mo**, Cottage Watch **$95–135/mo** (three price points), plus one-off add-on invoicing. All prices CAD. **Decision made: we charge 13% HST** (registered voluntarily from day one, priced plus HST like the rest of the market). Tax stays behind a `TAX_ENABLED` flag, default **on**.
+Seasons **$145/mo**, Seasons+ **$199/mo**, Cottage Watch **$95–135/mo** (three price points), plus one-off add-on invoicing. All prices CAD, plus 13% HST. Tax stays behind a `TAX_ENABLED` flag, default **on**.
 
 ## Building this site with Claude Code
 
