@@ -3,14 +3,14 @@ import { ButtonLink } from '@/components/ui/Button';
 import { PhoneLink } from '@/components/ui/PhoneLink';
 import { tierPriceLabel } from '@/components/marketing/TierCards';
 import { JsonLd } from '@/components/marketing/JsonLd';
-import { ADD_ONS, COPY, NEVER_OFFERED, PILOT, SIZE_BANDS, TIERS } from '@/lib/constants';
+import { ADD_ONS, COPY, PILOT, SIZE_BANDS, TIERS, foundingSavesDollars, hasFoundingRate } from '@/lib/constants';
 import { formatCentsShort, formatMonthly, formatWithTaxSuffix } from '@/lib/money';
 import { membershipsJsonLd } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Memberships & prices',
   description:
-    'Seasons, Seasons+ and Cottage Watch, in full: what each membership includes, what it costs plus HST, the member add-ons, and what we honestly don’t do. Billed monthly, never a season ahead.',
+    'Seasons, Seasons+ and Cottage Watch, in full: what each year-round membership includes, what it costs plus HST, and the member add-ons. Billed monthly, never a season ahead.',
   alternates: { canonical: '/memberships' },
 };
 
@@ -24,8 +24,8 @@ export default function MembershipsPage() {
         <header className="mx-auto max-w-3xl text-center">
           <h1 className="text-4xl">Memberships</h1>
           <p className="mt-5 text-lg">
-            Three memberships, September through March. Every price is per month, <strong>plus HST</strong>, and you pay
-            after the work — {COPY.monthlyLine.toLowerCase()}
+            Three memberships, all year round. Every price is per month, <strong>plus HST</strong>, and you pay after
+            the work — {COPY.monthlyLine.toLowerCase()}
           </p>
         </header>
 
@@ -38,9 +38,20 @@ export default function MembershipsPage() {
                   <h2 className="text-3xl">{tier.name}</h2>
                   <p className="font-sans text-[17px] text-slate">{tier.tagline}</p>
                 </div>
-                <p className="font-sans text-2xl font-bold text-navy">
-                  {tierPriceLabel(tier)}
+                <p className="font-sans">
+                  {hasFoundingRate(tier) && (
+                    <span className="block text-[17px] text-slate">
+                      <span className="sr-only">Regular price </span>
+                      <s aria-hidden="true">{formatCentsShort(tier.standardMonthlyCents)}/month</s>
+                    </span>
+                  )}
+                  <span className="text-2xl font-bold text-navy">{tierPriceLabel(tier)}</span>
                   <span className="block text-[16px] font-normal text-slate">{tier.priceNote}</span>
+                  {hasFoundingRate(tier) && (
+                    <span className="mt-1 block text-[16px] font-bold text-navy">
+                      Save {formatCentsShort(foundingSavesDollars(tier) * 100)} every month. {COPY.foundingRateLine}
+                    </span>
+                  )}
                 </p>
               </div>
 
@@ -128,29 +139,13 @@ export default function MembershipsPage() {
           </ul>
         </section>
 
-        {/* Honest exclusions */}
-        <section className="mt-12 rounded-card border-2 border-line bg-amber-lt p-7">
-          <h2 className="text-2xl">What we don’t do</h2>
-          <p className="mt-3 max-w-prose">
-            We’d rather tell you now than have you find out in November.
-          </p>
-          <dl className="mt-5 space-y-4">
-            {NEVER_OFFERED.map((item) => (
-              <div key={item.what}>
-                <dt className="font-sans text-lg font-bold text-navy">{item.what}</dt>
-                <dd>{item.why}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
         {/* Founding deal */}
         <section className="mt-12 rounded-card bg-navy p-8 text-white">
           <h2 className="text-2xl text-white">The founding member deal</h2>
           <p className="mt-3 max-w-prose text-white/95">
-            We’re taking {PILOT.memberCap} memberships for the {PILOT.seasonLabel} season and no more. Join in the pilot
-            and you keep your founding rate for the entire first year of the full service — even after prices go up for
-            everyone else.
+            We’re taking {PILOT.memberCap} founding memberships and no more; service starts this September. Join as one
+            of the {PILOT.memberCap} and you pay the founding rate — $20 to $26 a month under the regular price —
+            locked for your entire first year. It stays yours for as long as your membership stays active.
           </p>
           <p className="mt-3 max-w-prose text-white/95">
             Billed monthly, after the work. Cancel any time with a phone call or one button in your portal.{' '}

@@ -16,9 +16,14 @@ export const BUSINESS = {
   etransferEmail: 'hello@propertycompanion.ca',
 } as const;
 
-/** Pilot season window. */
+/**
+ * Pilot window (internal): the kitchen-table gates still run Sept 2026 – Mar 2027.
+ * Customer-facing, the membership is year-round — `seasonLabel` is for admin
+ * gates copy only and must not appear on the marketing site.
+ */
 export const PILOT = {
   seasonLabel: 'September 2026 – March 2027',
+  serviceStartLabel: 'September 2026',
   memberCap: 25,
   memberGate: 18,
   snowTriggerCm: 5,
@@ -29,10 +34,21 @@ export type TierId = 'seasons' | 'seasons_plus' | 'cottage_watch';
 export type Tier = {
   id: TierId;
   name: string;
-  /** Monthly price in integer cents, pre-tax. Cottage Watch is a range — this is the entry point. */
+  /**
+   * Monthly price in integer cents, pre-tax — the FOUNDING rate the first
+   * {@link PILOT.memberCap} members pay, locked for their entire first year.
+   * Cottage Watch is a range — this is the entry point.
+   */
   monthlyCents: number;
   /** Upper bound for ranged tiers; equal to monthlyCents for fixed tiers. */
   monthlyMaxCents: number;
+  /**
+   * The regular (standard) monthly price in cents, from the financial model's
+   * full-service pricing. Shown struck through beside the founding rate while
+   * founding spots remain. Equal to monthlyCents when there is no discount
+   * (Cottage Watch). Never charge this during the founding year.
+   */
+  standardMonthlyCents: number;
   /** The small line under the tier name on the card. */
   tagline: string;
   /** The small note beside the price. */
@@ -53,19 +69,21 @@ export const TIERS: readonly Tier[] = [
     name: 'Seasons',
     monthlyCents: 14500,
     monthlyMaxCents: 14500,
+    standardMonthlyCents: 16500,
     propertyType: 'home',
-    tagline: 'The essentials, fall to spring',
-    priceNote: 'September to March',
+    tagline: 'The essentials, every season',
+    priceNote: 'every month, all year',
     ctaLabel: 'Reserve my spot',
     features: [
-      'Lawn cut every two weeks, September to mid-October',
-      'Full fall leaf cleanup before the snow flies',
+      'Lawn cut as it needs it, spring through fall — we watch the grass, not the calendar',
+      'Spring cleanup in April, full leaf cleanup before the snow flies',
       'Snow cleared automatically at 5 cm, every storm, all winter',
       'The ridge the city plow leaves: included, every time',
       'Front walk, steps and door paths shovelled and salted, every visit: included',
     ],
     detail: [
-      'Biweekly mowing from the first week of September to mid-October, trimmed and blown clean.',
+      'Spring cleanup in April: winter sand and debris off the lawn and beds, hauled away.',
+      'Mowing from May to mid-October, as the lawn needs it — weekly in the June flush, easing off in dry spells — trimmed and blown clean.',
       'One full leaf cleanup: lawn, beds and window wells, hauled away, before the snow flies.',
       'Automatic snow clearing at 5 cm — you never phone us, we’re already coming.',
       'The plow ridge at the end of the driveway, cleared every single time.',
@@ -78,22 +96,23 @@ export const TIERS: readonly Tier[] = [
     name: 'Seasons+',
     monthlyCents: 19900,
     monthlyMaxCents: 19900,
+    standardMonthlyCents: 22500,
     propertyType: 'home',
     highlight: true,
     badge: 'Most popular',
     tagline: 'Most popular · the whole property',
-    priceNote: 'September to March',
+    priceNote: 'every month, all year',
     ctaLabel: 'Reserve my spot',
     features: [
       'Everything in Seasons, plus:',
-      'Fall fertilizer and overseeding, so the lawn comes back thicker in spring',
-      'Eavestroughs cleaned after the leaves drop, photos before and after',
+      'The full lawn program: fertilizer spring, summer and fall, with overseeding',
+      'Eavestroughs cleaned twice a year — spring, and after the leaves drop',
       'Before-and-after photos of every eavestrough clean, sent to you or the family group chat',
     ],
     detail: [
       'Everything in the Seasons membership.',
-      'Fall fertilizer and overseeding in September, so the lawn comes back thicker in the spring.',
-      'Eavestroughs cleaned out after the leaves have finished dropping — the job nobody your age should be on a ladder for.',
+      'The full lawn program: fertilizer in spring, summer and fall, with overseeding, so the lawn comes back thicker every year.',
+      'Eavestroughs cleaned out twice a year — in the spring, and again after the leaves have finished dropping — the job nobody your age should be on a ladder for.',
       'Before-and-after photos of the eavestrough clean, so you can see what came out.',
       'Priority on the storm route.',
     ],
@@ -103,13 +122,14 @@ export const TIERS: readonly Tier[] = [
     name: 'Cottage Watch',
     monthlyCents: 9500,
     monthlyMaxCents: 13500,
+    standardMonthlyCents: 9500,
     propertyType: 'cottage',
     tagline: 'For your camp on St. Joe’s',
     priceNote: '1 or 2 visits per month',
     ctaLabel: 'Watch my cottage',
     features: [
       'Walk-around and interior check: doors, windows, heat, hydro, sump',
-      'Fall closing, leak and ice-dam scan, after-storm visits',
+      'Fall closing and spring opening, leak and ice-dam scan, after-storm visits',
       'Photo report to your phone after every single visit',
       'Grass and winter driveway available as add-ons',
     ],
@@ -118,6 +138,7 @@ export const TIERS: readonly Tier[] = [
       'Outside: doors, windows, roofline, trees, and anything the last storm moved.',
       'Inside: heat holding, hydro on, sump working, and a proper look for leaks.',
       'Fall closing — water off and drained, and the place buttoned up for winter.',
+      'Spring opening — water back on, lines checked, and the place ready for the season.',
       'An extra visit after a serious storm, at no charge.',
       'A photo report to your phone after every single visit. This is the whole product.',
       'Grass in the summer and winter driveway clearing available as add-ons.',
@@ -129,6 +150,20 @@ export function getTier(id: TierId): Tier {
   const tier = TIERS.find((t) => t.id === id);
   if (!tier) throw new Error(`Unknown tier: ${id}`);
   return tier;
+}
+
+/** True when the tier has a founding rate below the regular price. */
+export function hasFoundingRate(tier: Tier): boolean {
+  return tier.standardMonthlyCents > tier.monthlyCents;
+}
+
+/**
+ * Whole dollars saved per month at the founding rate. Dollars, not percent, on
+ * purpose: plain numbers for a senior audience, and percent-off is the prepay
+ * competitors' vocabulary.
+ */
+export function foundingSavesDollars(tier: Tier): number {
+  return Math.round((tier.standardMonthlyCents - tier.monthlyCents) / 100);
 }
 
 export type SizeBandId = 'standard' | 'large' | 'estate';
@@ -231,14 +266,16 @@ export const TRUST_PILLARS = [
 ] as const;
 
 export const COPY = {
-  heroHeadline: 'Your lawn. Your leaves. Your eavestroughs. Your driveway. One local team, fall to spring.',
+  heroHeadline: 'Your lawn. Your leaves. Your eavestroughs. Your driveway. One local team, every season.',
   photoPromise: 'A photo to your phone after every visit.',
   weJustCome: 'We just come.',
   familyLine: 'It’s the text that replaces the worry.',
   monthlyLine: 'Billed monthly, never a season ahead.',
   ridgeLine: 'The ridge the city plow leaves: included, every time.',
   waitlistLine: 'We’re full this winter; you’re first on the spring list.',
-  foundingLine: `Founding season ${PILOT.seasonLabel} · ${PILOT.memberCap} memberships only`,
+  foundingLine: `Founding memberships · ${PILOT.memberCap} spots · service starts ${PILOT.serviceStartLabel}`,
+  /** Under the struck-through regular price on the tier cards. */
+  foundingRateLine: 'Founding rate, locked for your entire first year.',
   trustStrip: 'Insured · Police-checked · Billed monthly, never a season ahead',
   /** The one and only size-band footnote. Render it, never retype it. */
   sizeBandFootnote:

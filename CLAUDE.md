@@ -4,9 +4,11 @@ Standing context for Claude Code. Read fully before making changes.
 
 ## What this is
 
-Property Companion ("The Mow & Snow Company") is a year-round home care membership in Sault Ste. Marie & St. Joseph Island, Ontario, aimed at seniors aging at home and away-owners (cottages, adult kids in Toronto managing Mom and Dad's house). Fall lawn/leaves/eavestroughs, winter snow clearing auto-dispatched at 5 cm, and **a photo report to the client and their family after every visit**. Billed monthly, never a season ahead.
+Property Companion ("The Mow & Snow Company") is a year-round home care membership in Sault Ste. Marie & St. Joseph Island, Ontario, aimed at seniors aging at home and away-owners (cottages, adult kids in Toronto managing Mom and Dad's house). Spring cleanup and summer mowing as-the-lawn-needs-it, fall fertilizer/leaves/eavestroughs, winter snow clearing auto-dispatched at 5 cm, and **a photo report to the client and their family after every visit**. Billed monthly, never a season ahead.
 
-This repo is the pilot-season web platform (Sept 2026 – Mar 2027, capped at ~25 members) built to scale into the full business (~350 members by 2030). Build for 25, architect for 350: keep it simple, but don't paint the schema into a corner.
+**Positioning decision (Aug 2026): the membership is sold as year-round from day one** — "fall to spring" copy is retired everywhere customer-facing. The pilot window (Sept 2026 – Mar 2027, capped at ~25 members) still exists, but only internally: it's the gates/kitchen-table review window (`PILOT.seasonLabel`), never marketing copy. This repo is built to scale into the full business (~350 members by 2030). Build for 25, architect for 350: keep it simple, but don't paint the schema into a corner.
+
+**Pricing (Aug 2026):** founding rate for the first 25 = Seasons **$145/mo**, Seasons+ **$199/mo**, locked for the member's entire first year and kept while the membership stays continuously active. Regular (standard) prices = Seasons **$165/mo**, Seasons+ **$225/mo** (`standardMonthlyCents` in `lib/constants.ts`), from the financial model's full-service pricing. Cottage Watch $95–135 has no founding discount. Marketing shows the saving in dollars, never percent. A planned **Full House tier (~$295/mo)** arrives ~spring 2027 — don't build it early.
 
 Two staff users: Tim (builds/runs the software from Guelph) and the GM (delivers service on the ground in the Soo). Everything admin-facing must work one-handed on a phone in a truck in the snow.
 
@@ -53,7 +55,7 @@ assets/brand/             # logo SVGs (copy into public/ as needed)
 
 - **profiles** — extends auth.users. `role: 'client' | 'family' | 'staff'`. Phone, name, contact prefs.
 - **properties** — address, type `'home' | 'cottage'`, area (Soo / St. Joe's), `size_band: 'standard' | 'large' | 'estate'` (assigned once at the quote; drives the flat pricing adder), driveway/lawn notes for quoting, gate/access notes. Owned by a client profile.
-- **memberships** — property ↔ tier (`seasons | seasons_plus | cottage_watch`), monthly price in cents = tier base + size-band adder ($0 / $25 / $50 — `SIZE_BANDS` in `lib/constants.ts`; price is set per member at convert time, founding rates are honoured for year one of full service, and a member's price never changes mid-season), status (`active | paused | cancelled`), `stripe_subscription_id` nullable (null = e-transfer member), start/end dates.
+- **memberships** — property ↔ tier (`seasons | seasons_plus | cottage_watch`), monthly price in cents = tier base + size-band adder ($0 / $25 / $50 — `SIZE_BANDS` in `lib/constants.ts`; price is set per member at convert time; the first 25 convert at the founding rate ($145/$199), locked for their first year and kept while membership stays continuously active; later members convert at the standard rate ($165/$225); a member's price never changes mid-season), status (`active | paused | cancelled`), `stripe_subscription_id` nullable (null = e-transfer member), start/end dates.
 - **visits** — property, type (`mow | fertilize | leaf_cleanup | eavestrough | snow | walkway | cottage_check | handyman | junk | other`), status (`scheduled | dispatched | in_progress | done | skipped`), scheduled_for, completed_at, tech notes, dispatch_event_id nullable.
 - **dispatch_events** — a storm/route run: date, trigger (e.g. "7 cm overnight"), status. One event fans out to many visits.
 - **visit_photos** — visit, storage path, caption, sort order. Bucket is **private**; access via signed URLs only.

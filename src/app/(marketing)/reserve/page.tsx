@@ -8,7 +8,7 @@ import { SERVICE_OPTIONS, type ServiceValue } from '@/lib/schemas/lead-options';
 export const metadata: Metadata = {
   title: 'Reserve a founding spot',
   description:
-    'Reserve one of the 25 founding memberships for the 2026–27 season in Sault Ste. Marie and St. Joseph Island. Billed monthly, never a season ahead.',
+    'Reserve one of the 25 founding memberships in Sault Ste. Marie and St. Joseph Island — founding rate locked for your first year, service starts September 2026. Billed monthly, never a season ahead.',
   alternates: { canonical: '/reserve' },
 };
 

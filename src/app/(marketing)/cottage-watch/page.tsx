@@ -9,7 +9,7 @@ import { cottageWatchJsonLd } from '@/lib/seo';
 export const metadata: Metadata = {
   title: 'Cottage Watch on St. Joseph Island',
   description:
-    'Scheduled checks on your St. Joseph Island cottage: doors, windows, heat, hydro, sump and a proper leak scan, fall closing, after-storm visits — and a photo report to your phone every single visit. Billed monthly.',
+    'Scheduled checks on your St. Joseph Island cottage: doors, windows, heat, hydro, sump and a proper leak scan, fall closing and spring opening, after-storm visits — and a photo report to your phone every single visit. Billed monthly.',
   alternates: { canonical: '/cottage-watch' },
 };
 
@@ -74,11 +74,15 @@ export default function CottageWatchPage() {
         </section>
 
         <section className="mt-14 rounded-card bg-amber-lt p-8">
-          <h2 className="text-3xl">Fall closing</h2>
+          <h2 className="text-3xl">Fall closing, spring opening</h2>
           <p className="mt-3 max-w-prose">
-            Water off and lines drained, tank handled, furniture and cushions in, everything perishable out, storm doors
-            on, and the place buttoned up properly. You get the photo set when it’s finished so you can see it’s done
-            right — and so you know where you left things in May.
+            In the fall: water off and lines drained, tank handled, furniture and cushions in, everything perishable
+            out, storm doors on, and the place buttoned up properly. You get the photo set when it’s finished so you can
+            see it’s done right — and so you know where you left things.
+          </p>
+          <p className="mt-3 max-w-prose">
+            In the spring we reverse it: water back on and lines checked, storm doors off, the winter’s branches picked
+            up, and the place ready before your first long weekend — with the photos to prove it.
           </p>
         </section>
 

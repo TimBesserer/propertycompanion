@@ -4,7 +4,7 @@
 
 One year-round home care membership for Soo seniors and away owners: lawn, leaves, eavestroughs, snow at 5 cm with the ridge included — and a **photo to the family after every visit**. Billed monthly, never a season ahead.
 
-This repo is the web platform for the **founding pilot season (September 2026 – March 2027, ~25 members)**, built so it scales cleanly into the full business. It covers:
+This repo is the web platform for the **founding cohort (first 25 members, service starts September 2026)**, sold as a year-round membership from day one and built so it scales cleanly into the full business. (Internally, Sept 2026 – Mar 2027 remains the pilot gates window.) It covers:
 
 1. **Marketing site** — the public face: memberships, pricing, trust story, FAQ
 2. **Booking / signup flow** — reserve a founding spot, satellite-quote-assisted lead intake
@@ -77,7 +77,7 @@ supabase gen types typescript --project-id <project-ref> > src/types/database.ty
 ### Stripe setup
 
 Products/prices are created by `scripts/stripe-setup.ts` (built in prompt 07):
-Seasons **$145/mo**, Seasons+ **$199/mo**, Cottage Watch **$95–135/mo** (three price points), plus one-off add-on invoicing. All prices CAD, plus 13% HST. Tax stays behind a `TAX_ENABLED` flag, default **on**.
+Founding rate (first 25, locked for year one): Seasons **$145/mo**, Seasons+ **$199/mo**. Regular prices: Seasons **$165/mo**, Seasons+ **$225/mo**. Cottage Watch **$95–135/mo** (no founding discount), plus one-off add-on invoicing. All prices CAD, plus 13% HST. Tax stays behind a `TAX_ENABLED` flag, default **on**.
 
 ## Building this site with Claude Code
 

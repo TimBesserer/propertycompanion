@@ -80,7 +80,7 @@ export function membershipsJsonLd() {
     name: 'Home care membership',
     serviceType: 'Lawn care, leaf cleanup, eavestrough cleaning and snow removal',
     description:
-      'One membership, September through March: lawn cut and fed, leaves cleaned up, eavestroughs cleared, snow removed automatically at 5 cm with the plow ridge included, and a photo report after every visit. Billed monthly, never a season ahead.',
+      'One membership, all year round: lawn cut and fed, leaves cleaned up, eavestroughs cleared, snow removed automatically at 5 cm with the plow ridge included, and a photo report after every visit. Billed monthly, never a season ahead.',
     url: `${SITE_URL}/memberships`,
     provider: PROVIDER,
     areaServed: AREA_SERVED,
@@ -102,7 +102,7 @@ export function cottageWatchJsonLd() {
     name: 'Cottage Watch',
     serviceType: 'Property checks and cottage watch',
     description:
-      'Scheduled checks on St. Joseph Island cottages: doors, windows, heat, hydro, sump and leak scan, fall closing, after-storm visits, and a photo report after every single visit. Billed monthly.',
+      'Scheduled checks on St. Joseph Island cottages: doors, windows, heat, hydro, sump and leak scan, fall closing and spring opening, after-storm visits, and a photo report after every single visit. Billed monthly.',
     url: `${SITE_URL}/cottage-watch`,
     provider: PROVIDER,
     areaServed: AREA_SERVED[1],

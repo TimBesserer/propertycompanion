@@ -12,12 +12,12 @@ import { ADD_ONS } from '@/lib/constants';
 export const metadata: Metadata = {
   title: `${BUSINESS.name} · ${BUSINESS.tagline} · Sault Ste. Marie & St. Joseph Island`,
   description:
-    'Lawn cut and fed, leaves cleaned up, eavestroughs cleared, snow removed at 5 cm with the ridge included, and a photo when it’s done. One home care membership, fall to spring, for Sault Ste. Marie and St. Joseph Island. Billed monthly, never a season ahead.',
+    'Lawn cut and fed, leaves cleaned up, eavestroughs cleared, snow removed at 5 cm with the ridge included, and a photo when it’s done. One home care membership, every season of the year, for Sault Ste. Marie and St. Joseph Island. Billed monthly, never a season ahead.',
   alternates: { canonical: '/' },
   openGraph: {
     title: `${BUSINESS.name} · ${BUSINESS.tagline}`,
     description:
-      'One home care membership, fall to spring. Snow at 5 cm with the ridge included, and a photo to your phone after every visit. Billed monthly, never a season ahead.',
+      'One home care membership, all year round. Snow at 5 cm with the ridge included, and a photo to your phone after every visit. Billed monthly, never a season ahead.',
     type: 'website',
     locale: 'en_CA',
   },
@@ -32,7 +32,7 @@ const STEPS = [
   {
     n: 2,
     title: 'We just come',
-    body: 'Fall visits run on a published schedule: cuts, fertilizer, cleanup, eavestroughs. In winter we come automatically at 5 cm, driveway and plow ridge, every storm. You never phone around for anything again.',
+    body: 'Spring cleanup, cuts when the lawn needs them, fertilizer, leaves, eavestroughs — all on a rhythm you never have to think about. In winter we come automatically at 5 cm, driveway and plow ridge, every storm. You never phone around for anything again.',
   },
   {
     n: 3,
@@ -51,9 +51,9 @@ export default function HomePage() {
         <div className="container-pc">
           <h1 className="mx-auto max-w-4xl text-4xl text-white">{COPY.heroHeadline}</h1>
           <p className="mx-auto mt-5 max-w-3xl text-xl text-white/95">
-            Grass cut and fed in September. Leaves gone in the fall. Eavestroughs cleaned after they drop. Snow cleared
-            automatically at {PILOT.snowTriggerCm} cm all winter, ridge included. A photo to your phone after every
-            visit.
+            Grass cut and fed, spring to fall. Leaves gone in October. Eavestroughs cleaned after they drop. Snow
+            cleared automatically at {PILOT.snowTriggerCm} cm all winter, ridge included. A photo to your phone after
+            every visit.
           </p>
           <p className="mt-4 font-sans text-[17px] text-white/80">
             Serving Sault Ste. Marie · Cottage checks on St. Joseph Island
@@ -79,10 +79,11 @@ export default function HomePage() {
         <div className="container-pc">
           <p className="mx-auto max-w-4xl">
             <strong className="font-sans text-navy">
-              Founding season, {PILOT.memberCap} memberships only. Service starts this September.
+              Founding memberships, {PILOT.memberCap} only. Service starts this September.
             </strong>{' '}
-            Join now and keep your founding rate for the entire first year of the full service. Billed monthly. Cancel
-            anytime. Nobody ever pays a season ahead.
+            Join as one of the first {PILOT.memberCap} and your founding rate — $20 to $26 a month under the regular
+            price — is locked for your entire first year. Billed monthly. Cancel anytime. Nobody ever pays a season
+            ahead.
           </p>
         </div>
       </aside>
@@ -111,7 +112,10 @@ export default function HomePage() {
       {/* Memberships */}
       <section className="bg-[#f2f5f7] py-14">
         <div className="container-pc">
-          <h2 className="text-center text-3xl">Pick your membership · September to March</h2>
+          <h2 className="text-center text-3xl">Pick your membership</h2>
+          <p className="mx-auto mt-3 max-w-3xl text-center text-lg">
+            One team all year, and one predictable number every month.
+          </p>
           <div className="mt-8">
             <TierCards />
           </div>
