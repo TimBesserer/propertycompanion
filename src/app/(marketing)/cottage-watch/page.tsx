@@ -32,7 +32,7 @@ const CHECKS = [
   },
   {
     title: 'After the storm',
-    body: 'Roofline, shingles, trees and branches over the building, and the driveway if you’re on the winter plan. Extra visit after a serious blow, no charge.',
+    body: 'Roofline, shingles, trees and branches over the building, and a look at what the storm left in the driveway. Extra visit after a serious blow, no charge.',
   },
 ];
 
@@ -111,7 +111,8 @@ export default function CottageWatchPage() {
               <span aria-hidden="true" className="absolute left-0 font-sans font-bold text-amber">
                 +
               </span>
-              Winter driveway clearing, if you come up in the cold months.
+              Winter driveway clearing, timed to your visits: tell us when you’re coming up, and the driveway is clear
+              when you get there. Quoted per property.
             </li>
             <li className="relative max-w-prose pl-8">
               <span aria-hidden="true" className="absolute left-0 font-sans font-bold text-amber">
@@ -126,6 +127,13 @@ export default function CottageWatchPage() {
               Junk and downsizing runs when you’re clearing the place out.
             </li>
           </ul>
+          <p className="mt-6 max-w-prose">
+            A plain word about winter driveways: in town we clear automatically at 5 cm; on the island we clear{' '}
+            <strong>for your arrival</strong>. St. Joe’s is a 45-minute drive, and we’d rather make you a promise we can
+            keep every single time than one that fails in the worst storm of the year. Coming up Friday? It’s clear
+            Thursday. Need it opened for an oil delivery or an emergency? Call us. That’s the deal, and it’s an honest
+            one.
+          </p>
         </section>
 
         <section className="mt-14 rounded-card bg-navy p-8 text-center text-white">

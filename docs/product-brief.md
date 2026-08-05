@@ -10,7 +10,7 @@ Sold as the full year-round membership from day one (decision Aug 2026 — no cu
 |---|---|---|---|
 | **Seasons** | $145/mo | $165/mo | April spring cleanup, mowing May–mid-Oct as the lawn needs it (weekly in the June flush), full fall leaf cleanup, snow cleared automatically at 5 cm **including the plow ridge**, front walk/steps/door paths shovelled + salted every visit. Text at dispatch, photo when done. |
 | **Seasons+** | $199/mo | $225/mo | Everything in Seasons + the full lawn program (fertilizer spring/summer/fall + overseeding) + eavestroughs cleaned twice a year (spring and after leaf drop), with before/after photos. The differentiator tier — target 40%+ attach. |
-| **Cottage Watch** | $95–135/mo | same | St. Joe's & area: 1–2 scheduled checks/mo (security, heat, sump, leak scan, post-storm), fall closing + spring opening, photo report every visit. Grass & winter driveway are add-ons. |
+| **Cottage Watch** | $95–135/mo | same | St. Joe's & area: 1–2 scheduled checks/mo (security, heat, sump, leak scan, post-storm), fall closing + spring opening, photo report every visit. Grass & winter driveway are add-ons — **island driveways are cleared for arrival only, never on the 5 cm storm clock** (45-min drive; one storm-clock island lot would eat ~40% of the 5-truck-hour storm window). All island add-ons quoted per property; per-visit pricing, not flat monthly; staff may decline. |
 
 A **Full House** tier (~$295/mo: monthly walk-through, small repairs, safety check) is in the financial model from fall 2027 — launches as a spring 2027 upsell, not at founding.
 

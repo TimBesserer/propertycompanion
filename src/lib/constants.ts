@@ -131,7 +131,7 @@ export const TIERS: readonly Tier[] = [
       'Walk-around and interior check: doors, windows, heat, hydro, sump',
       'Fall closing and spring opening, leak and ice-dam scan, after-storm visits',
       'Photo report to your phone after every single visit',
-      'Grass and winter driveway available as add-ons',
+      'Grass cutting and arrival-day driveway clearing available as add-ons',
     ],
     detail: [
       'One or two scheduled visits a month, depending on the plan you pick.',
@@ -141,7 +141,8 @@ export const TIERS: readonly Tier[] = [
       'Spring opening — water back on, lines checked, and the place ready for the season.',
       'An extra visit after a serious storm, at no charge.',
       'A photo report to your phone after every single visit. This is the whole product.',
-      'Grass in the summer and winter driveway clearing available as add-ons.',
+      'Grass through the summer available as an add-on, quoted per property, so the place never looks empty.',
+      'Winter driveway clearing for your arrival: tell us when you’re coming up and it’s clear when you get there. Quoted per property — on the island we clear for your visits, not on the storm clock.',
     ],
   },
 ] as const;

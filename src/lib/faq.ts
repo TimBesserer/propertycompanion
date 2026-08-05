@@ -64,6 +64,10 @@ export const FAQS: Faq[] = [
     a: 'Call us, or press the cancel button in your member portal. We stop at the end of the month you’re in and you pay for the work already done, nothing more. No retention calls, no hoops, no exit fee. We’d rather part on good terms and have you tell a neighbour we were fair.',
   },
   {
+    q: 'Do you clear cottage driveways in the winter?',
+    a: 'Yes — for your arrival. Tell us when you’re coming up and the driveway is clear when you get there, and we can open it for an oil delivery or an emergency too. What we don’t do on the island is automatic storm-clock clearing like in town: St. Joe’s is a 45-minute drive, and we’d rather make a promise we can keep every single time. Each driveway is quoted after we’ve seen it.',
+  },
+  {
     q: 'What area do you cover?',
     a: 'Sault Ste. Marie for full memberships, and St. Joseph Island for Cottage Watch. If you’re a little outside those lines, call us anyway — if you’re near the route, we can usually make it work.',
   },
