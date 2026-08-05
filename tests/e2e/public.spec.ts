@@ -29,7 +29,7 @@ test.describe('marketing site', () => {
 
   test('home carries the tested hero copy and the trust line', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('One local team, fall to spring');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('One local team, every season');
     // Appears in the trust band and again in the footer — both are intentional.
     await expect(page.getByText('Billed monthly, never a season ahead').first()).toBeVisible();
   });
@@ -37,7 +37,14 @@ test.describe('marketing site', () => {
   test('every displayed price carries + HST', async ({ page }) => {
     for (const route of ['/', '/memberships', '/cottage-watch']) {
       await page.goto(route);
-      const body = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
+      // The struck-through regular price beside the founding rate is the old
+      // price, shown deliberately without the suffix — exclude <s> elements.
+      const body = await page
+        .locator('body')
+        .evaluate((el) => {
+          el.querySelectorAll('s').forEach((s) => s.remove());
+          return (el.innerText ?? '').replace(/\s+/g, ' ');
+        });
       const prices = body.match(/\$\d[\d,.]*(?:–\$\d[\d,.]*)?\/month/g) ?? [];
       expect(prices.length, `${route} should show at least one monthly price`).toBeGreaterThan(0);
       for (const price of prices) {
@@ -57,9 +64,14 @@ test.describe('marketing site', () => {
     }
   });
 
-  test('the pesticide compliance line is on /memberships', async ({ page }) => {
-    await page.goto('/memberships');
-    await expect(page.getByText(/licensed exterminator/i)).toBeVisible();
+  test('the pesticide compliance line is published', async ({ page }) => {
+    // The line lives in the "Do you spray for weeds?" answer, rendered inside
+    // collapsed <details> on the home page and /faq — so assert on text
+    // content, not visibility.
+    for (const route of ['/', '/faq']) {
+      await page.goto(route);
+      await expect(page.locator('main')).toContainText(/licensed exterminator/i);
+    }
   });
 
   test('FAQ answers open without JavaScript state', async ({ page }) => {
