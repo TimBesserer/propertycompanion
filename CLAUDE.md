@@ -6,9 +6,13 @@ Standing context for Claude Code. Read fully before making changes.
 
 Property Companion ("The Mow & Snow Company") is a year-round home care membership in Sault Ste. Marie & St. Joseph Island, Ontario, aimed at seniors aging at home and away-owners (cottages, adult kids in Toronto managing Mom and Dad's house). Spring cleanup and summer mowing as-the-lawn-needs-it, fall fertilizer/leaves/eavestroughs, winter snow clearing auto-dispatched at 5 cm, and **a photo report to the client and their family after every visit**. Billed monthly, never a season ahead.
 
-**Positioning decision (Aug 2026): the membership is sold as year-round from day one** — "fall to spring" copy is retired everywhere customer-facing. The pilot window (Sept 2026 – Mar 2027, capped at ~25 members) still exists, but only internally: it's the gates/kitchen-table review window (`PILOT.seasonLabel`), never marketing copy. This repo is built to scale into the full business (~350 members by 2030). Build for 25, architect for 350: keep it simple, but don't paint the schema into a corner.
+**Positioning decision (Aug 2026): the membership is sold as year-round from day one** — "fall to spring" copy is retired everywhere customer-facing.
 
-**Pricing (Aug 2026):** founding rate for the first 25 = Seasons **$145/mo**, Seasons+ **$199/mo**, locked for the member's entire first year and kept while the membership stays continuously active. Regular (standard) prices = Seasons **$165/mo**, Seasons+ **$225/mo** (`standardMonthlyCents` in `lib/constants.ts`), from the financial model's full-service pricing. Cottage Watch $95–135 has no founding discount. Marketing shows the saving in dollars, never percent. A planned **Full House tier (~$295/mo)** arrives ~spring 2027 — don't build it early.
+**Launch rebaseline (2026-08-09): winter 2026-27 is skipped. The business opens with a spring lawn launch — day one is the April 2027 cleanup round, and the launch year runs April 2027 – March 2028.** Reservations are open now and nothing is charged before the first visit. `LAUNCH` in `lib/constants.ts` is the single source: `serviceStartLabel` and `firstVisitLabel` are customer-facing, `seasonLabel` is internal gates copy only and must never appear in marketing. **Anything in this repo still saying "pilot", "September 2026" or "service starts this September" is stale.**
+
+`LAUNCH.foundingCap` (25) is a **pricing cohort, not a route cap** — after the first 25 we keep selling at the regular price. `LAUNCH.routeCapHomes` (32) is the truck's 5-hour storm-window limit and is the only thing that means "we're full". This repo is built to scale into the full business (~350 members by 2030). Build for 32, architect for 350: keep it simple, but don't paint the schema into a corner.
+
+**Pricing (Aug 2026):** founding rate for the first 25 = Seasons **$145/mo**, Seasons+ **$199/mo**, locked for the member's entire first year and kept while the membership stays continuously active. Regular (standard) prices = Seasons **$165/mo**, Seasons+ **$225/mo** (`standardMonthlyCents` in `lib/constants.ts`), from the financial model's full-service pricing. Cottage Watch $95–135 has no founding discount. Marketing shows the saving in dollars, never percent. A planned **Full House tier (~$295/mo)** arrives ~spring 2028 — don't build it early.
 
 Two staff users: Tim (builds/runs the software from Guelph) and the GM (delivers service on the ground in the Soo). Everything admin-facing must work one-handed on a phone in a truck in the snow.
 
@@ -110,7 +114,7 @@ Type: Georgia (serif) for body at **19px base**; Helvetica/Arial (sans) for head
 
 ## What NOT to do
 
-- Don't add features beyond the current prompt's scope; the pilot is deliberately small.
+- Don't add features beyond the current prompt's scope; the launch year is deliberately small.
 - Don't introduce a CMS, i18n, or multi-tenant abstractions. One town, one company, English.
 - Don't make the marketing site depend on auth or client-side JS to render — it must be fast static/SSG.
 - Don't store photos in the public bucket or hotlink them into emails (email gets a login link, not the photo).

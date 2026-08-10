@@ -1,4 +1,4 @@
-import { BUSINESS, PILOT } from '@/lib/constants';
+import { BUSINESS } from '@/lib/constants';
 
 /**
  * SMS copy, all in one place.
@@ -33,7 +33,7 @@ export function paymentNudgeSms(periodLabel: string, amount: string, etransferEm
 }
 
 export function reviewAskSms(address: string, reviewUrl: string): string {
-  return `It's been a good fall at ${address}. If you're happy with the work, a Google review helps our small family business more than any ad: ${reviewUrl}`;
+  return `It's been a good season at ${address}. If you're happy with the work, a Google review helps our small family business more than any ad: ${reviewUrl}`;
 }
 
 export function referralAskSms(): string {
@@ -41,14 +41,14 @@ export function referralAskSms(): string {
 }
 
 export function conversionAskSms(): string {
-  return `Property Companion: we're opening year-round memberships for next season. Want to keep this going at your ${PILOT.seasonLabel.split('–')[0].trim()} founding rate? Text back or call ${BUSINESS.phone} and we'll sort it out.`;
+  return `Property Companion: your founding year is up at the end of March, so from April the membership moves to the regular rate. Same two faces, same rhythm, still monthly, still cancel anytime. Call or text ${BUSINESS.phone} if you'd like to talk it through.`;
 }
 
 export const CAMPAIGNS = {
   review: {
     id: 'review' as const,
-    name: 'November review ask',
-    blurb: 'Only members with three or more completed visits. Never sent twice.',
+    name: 'Review ask',
+    blurb: 'Only members with three or more completed visits. Never sent twice. Target: 20+ by 31 Mar 2028.',
     minVisits: 3,
     needsReviewUrl: true,
   },
@@ -61,8 +61,8 @@ export const CAMPAIGNS = {
   },
   conversion: {
     id: 'conversion' as const,
-    name: 'February year-round conversion',
-    blurb: 'Keep this going at spring pricing. Invites a reply, nothing more.',
+    name: 'February founding-rate step-up',
+    blurb: 'The founding year ends 31 March. Says plainly what April costs, and invites a reply. Gate: 75%+ stay.',
     minVisits: 1,
     needsReviewUrl: false,
   },

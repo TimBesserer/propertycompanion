@@ -9,7 +9,7 @@ import { cottageWatchJsonLd } from '@/lib/seo';
 export const metadata: Metadata = {
   title: 'Cottage Watch on St. Joseph Island',
   description:
-    'Scheduled checks on your St. Joseph Island cottage: doors, windows, heat, hydro, sump and a proper leak scan, fall closing and spring opening, after-storm visits — and a photo report to your phone every single visit. Billed monthly.',
+    'Scheduled checks on your St. Joseph Island cottage: doors, windows, heat, hydro, sump and a proper leak scan, spring opening and fall closing, after-storm visits — and a photo report to your phone every single visit. Starting April 2027, billed monthly.',
   alternates: { canonical: '/cottage-watch' },
 };
 
@@ -74,7 +74,7 @@ export default function CottageWatchPage() {
         </section>
 
         <section className="mt-14 rounded-card bg-amber-lt p-8">
-          <h2 className="text-3xl">Fall closing, spring opening</h2>
+          <h2 className="text-3xl">Spring opening, fall closing</h2>
           <p className="mt-3 max-w-prose">
             In the fall: water off and lines drained, tank handled, furniture and cushions in, everything perishable
             out, storm doors on, and the place buttoned up properly. You get the photo set when it’s finished so you can

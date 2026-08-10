@@ -1,12 +1,17 @@
 /**
  * The questions from the original single-page site (tested, founders' voice),
- * updated Aug 2026 for the year-round membership, plus the summer and
- * founding-rate questions. `/faq` adds the billing, cancellation, service-area
+ * updated Aug 2026 for the year-round membership and rebaselined for the
+ * April 2027 spring launch. `/faq` adds the billing, cancellation, service-area
  * and insurance questions on top.
  */
 export type Faq = { q: string; a: string; homePage?: boolean };
 
 export const FAQS: Faq[] = [
+  {
+    homePage: true,
+    q: 'When do you start?',
+    a: 'Our first season starts with the spring cleanup in April 2027, and the membership runs straight through from there — lawn all summer, leaves in the fall, snow all winter. You can reserve now and nothing is charged today; your first invoice comes at the end of the first month we work. Reserving early is how you hold a founding rate, and it lets us plan a route we can actually keep our promises on.',
+  },
   {
     homePage: true,
     q: 'When exactly do you come?',
@@ -35,7 +40,7 @@ export const FAQS: Faq[] = [
   {
     homePage: true,
     q: 'Who will be on my property?',
-    a: 'The same one or two people, every time, and you’ll meet them before the first snow. Everyone carries a current police record check and is covered by our insurance.',
+    a: 'The same one or two people, every time, and you’ll meet them at the first spring visit — long before the first snow. Everyone carries a current police record check and is covered by our insurance.',
   },
   {
     homePage: true,
@@ -49,7 +54,7 @@ export const FAQS: Faq[] = [
   },
   {
     q: 'What is the founding rate?',
-    a: 'The first 25 members pay $145 a month for Seasons and $199 for Seasons+ — $20 and $26 under the regular prices — locked for their entire first year. It’s our thank-you for trusting us first. The rate stays yours as long as your membership stays active; cancel and rejoin later and it’s the regular price, behind the waitlist.',
+    a: 'The first 25 memberships pay $145 a month for Seasons and $199 for Seasons+ — $20 and $26 under the regular prices — locked for their entire first year, April 2027 through March 2028. It’s our thank-you for trusting us first. The rate stays yours as long as your membership stays active; cancel and rejoin later and it’s the regular price, behind the waitlist. After the first 25, memberships are still open — just at the regular price.',
   },
   {
     q: 'Is HST extra?',

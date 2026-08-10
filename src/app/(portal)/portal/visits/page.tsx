@@ -8,7 +8,7 @@ import { PropertySelector } from '@/components/portal/PropertySelector';
 import { NoPropertyYet } from '@/components/portal/EmptyPortal';
 import { PhoneLink } from '@/components/ui/PhoneLink';
 import { formatVisitDate, monthKey, visitLabel, visitStatusLabel, visitSummary } from '@/lib/visit-labels';
-import { PILOT } from '@/lib/constants';
+import { LAUNCH } from '@/lib/constants';
 import type { Visit } from '@/types/domain';
 
 export const metadata: Metadata = { title: 'Your visits', robots: { index: false } };
@@ -56,8 +56,9 @@ export default async function VisitsPage({ searchParams }: { searchParams: Promi
         <div className="rounded-card border-2 border-amber bg-amber-lt p-8">
           <h2 className="text-2xl">Nothing here yet — and that’s fine.</h2>
           <p className="mt-3 text-lg">
-            Your first visit hasn’t happened yet. In the fall we run on a published schedule; in the winter we come
-            automatically whenever {PILOT.snowTriggerCm} cm falls. Either way you don’t have to call us.
+            Your first visit hasn’t happened yet. From spring through fall we run on a published schedule; in the
+            winter we come automatically whenever {LAUNCH.snowTriggerCm} cm falls. Either way you don’t have to call
+            us.
           </p>
           <p className="mt-3 text-lg">The moment we’ve been, a photo lands on your phone and the visit shows up here.</p>
           <p className="mt-4 text-xl">

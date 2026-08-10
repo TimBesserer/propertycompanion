@@ -9,7 +9,7 @@ import { NoPropertyYet } from '@/components/portal/EmptyPortal';
 import { ButtonLink } from '@/components/ui/Button';
 import { formatVisitDate, visitLabel, visitSummary } from '@/lib/visit-labels';
 import { formatMonthly } from '@/lib/money';
-import { getTier, PILOT } from '@/lib/constants';
+import { getTier, LAUNCH } from '@/lib/constants';
 import type { TierId } from '@/lib/constants';
 
 export const metadata: Metadata = { title: 'Your home care', robots: { index: false } };
@@ -101,7 +101,7 @@ export default async function PortalHomePage({ searchParams }: { searchParams: P
           </p>
         ) : (
           <p className="mt-3 text-lg">
-            Nothing scheduled at the minute. We come automatically whenever {PILOT.snowTriggerCm} cm falls — no need to
+            Nothing scheduled at the minute. We come automatically whenever {LAUNCH.snowTriggerCm} cm falls — no need to
             call.
           </p>
         )}

@@ -4,7 +4,7 @@
 
 One year-round home care membership for Soo seniors and away owners: lawn, leaves, eavestroughs, snow at 5 cm with the ridge included — and a **photo to the family after every visit**. Billed monthly, never a season ahead.
 
-This repo is the web platform for the **founding cohort (first 25 members, service starts September 2026)**, sold as a year-round membership from day one and built so it scales cleanly into the full business. (Internally, Sept 2026 – Mar 2027 remains the pilot gates window.) It covers:
+This repo is the web platform for the **founding cohort (founding rate for the first 25 memberships; service starts April 2027)**, sold as a year-round membership from day one and built so it scales cleanly into the full business. Rebaselined 2026-08-09: winter 2026-27 is skipped, day one is the April 2027 spring cleanup, and the launch year runs April 2027 – March 2028 (internally, that is the gates window). It covers:
 
 1. **Marketing site** — the public face: memberships, pricing, trust story, FAQ
 2. **Booking / signup flow** — reserve a founding spot, satellite-quote-assisted lead intake
@@ -77,7 +77,7 @@ supabase gen types typescript --project-id <project-ref> > src/types/database.ty
 ### Stripe setup
 
 Products/prices are created by `scripts/stripe-setup.ts` (built in prompt 07):
-Founding rate (first 25, locked for year one): Seasons **$145/mo**, Seasons+ **$199/mo**. Regular prices: Seasons **$165/mo**, Seasons+ **$225/mo**. Cottage Watch **$95–135/mo** (no founding discount), plus one-off add-on invoicing. All prices CAD, plus 13% HST. Tax stays behind a `TAX_ENABLED` flag, default **on**.
+Founding rate (first 25 memberships, locked for year one — April 2027 to March 2028): Seasons **$145/mo**, Seasons+ **$199/mo**. Regular prices, charged from membership 26 onward: Seasons **$165/mo**, Seasons+ **$225/mo**. Cottage Watch **$95–135/mo** (no founding discount), plus one-off add-on invoicing. All prices CAD, plus 13% HST. Tax stays behind a `TAX_ENABLED` flag, default **on**.
 
 ## Building this site with Claude Code
 
@@ -109,4 +109,4 @@ The site is built in ordered steps. Each file in `prompts/` is a complete, self-
 
 ## Reference documents
 
-The business source docs live in `C:\Work\NorthWatch` (not in this repo): investment one-pager, pilot playbook, financial model, flyer, market research, and the brand logo set. `docs/product-brief.md` in this repo summarizes what the site needs from them.
+The business source docs live in `C:\Work\NorthWatch` (not in this repo): investment one-pager, playbook, financial model, flyer, print set, market research, and the brand logo set. `docs/product-brief.md` in this repo summarizes what the site needs from them.

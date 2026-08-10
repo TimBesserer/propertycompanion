@@ -86,7 +86,7 @@ export default async function CampaignsPage({ searchParams }: { searchParams: Pr
             />
           </div>
           <div>
-            <Label htmlFor="google_review_count" hint="Counted by hand; feeds the pilot gates.">
+            <Label htmlFor="google_review_count" hint="Counted by hand; feeds the launch gates.">
               Reviews so far
             </Label>
             <Input

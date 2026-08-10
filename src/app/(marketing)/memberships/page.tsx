@@ -3,14 +3,14 @@ import { ButtonLink } from '@/components/ui/Button';
 import { PhoneLink } from '@/components/ui/PhoneLink';
 import { tierPriceLabel } from '@/components/marketing/TierCards';
 import { JsonLd } from '@/components/marketing/JsonLd';
-import { ADD_ONS, COPY, PILOT, SIZE_BANDS, TIERS, foundingSavesDollars, hasFoundingRate } from '@/lib/constants';
+import { ADD_ONS, COPY, LAUNCH, SIZE_BANDS, TIERS, foundingSavesDollars, hasFoundingRate } from '@/lib/constants';
 import { formatCentsShort, formatMonthly, formatWithTaxSuffix } from '@/lib/money';
 import { membershipsJsonLd } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Memberships & prices',
   description:
-    'Seasons, Seasons+ and Cottage Watch, in full: what each year-round membership includes, what it costs plus HST, and the member add-ons. Billed monthly, never a season ahead.',
+    'Seasons, Seasons+ and Cottage Watch, in full: what each year-round membership includes, what it costs plus HST, and the member add-ons. Service starts April 2027. Billed monthly, never a season ahead.',
   alternates: { canonical: '/memberships' },
 };
 
@@ -143,12 +143,15 @@ export default function MembershipsPage() {
         <section className="mt-12 rounded-card bg-navy p-8 text-white">
           <h2 className="text-2xl text-white">The founding member deal</h2>
           <p className="mt-3 max-w-prose text-white/95">
-            We’re taking {PILOT.memberCap} founding memberships and no more; service starts this September. Join as one
-            of the {PILOT.memberCap} and you pay the founding rate — $20 to $26 a month under the regular price —
-            locked for your entire first year. It stays yours for as long as your membership stays active.
+            The founding rate goes to the first {LAUNCH.foundingCap} memberships, and service starts with{' '}
+            {LAUNCH.firstVisitLabel}. Reserve one of the {LAUNCH.foundingCap} and you pay the founding rate — $20 to $26
+            a month under the regular price — locked for your entire first year. It stays yours for as long as your
+            membership stays active. After the first {LAUNCH.foundingCap}, memberships stay open at the regular price
+            until the route is full.
           </p>
           <p className="mt-3 max-w-prose text-white/95">
-            Billed monthly, after the work. Cancel any time with a phone call or one button in your portal.{' '}
+            Nothing is charged when you reserve. Billed monthly after the work, first invoice at the end of April 2027.
+            Cancel any time with a phone call or one button in your portal.{' '}
             <strong>Nobody ever pays a season ahead.</strong>
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-4">

@@ -17,15 +17,31 @@ export const BUSINESS = {
 } as const;
 
 /**
- * Pilot window (internal): the kitchen-table gates still run Sept 2026 – Mar 2027.
- * Customer-facing, the membership is year-round — `seasonLabel` is for admin
- * gates copy only and must not appear on the marketing site.
+ * The launch. Rebaselined 2026-08-09: winter 2026-27 is skipped and the
+ * business opens with a spring lawn launch. Day one is the April 2027 cleanup
+ * round; the launch year runs April 2027 – March 2028.
+ *
+ * `seasonLabel` is internal gates copy and must not appear on the marketing
+ * site. `serviceStartLabel` and `firstVisitLabel` are customer-facing.
  */
-export const PILOT = {
-  seasonLabel: 'September 2026 – March 2027',
-  serviceStartLabel: 'September 2026',
-  memberCap: 25,
-  memberGate: 18,
+export const LAUNCH = {
+  seasonLabel: 'April 2027 – March 2028',
+  serviceStartLabel: 'April 2027',
+  firstVisitLabel: 'the spring cleanup in April 2027',
+  /**
+   * How many memberships get the founding rate. This is a pricing cohort, not
+   * a cap on the route — after the first {@link LAUNCH.foundingCap} we keep
+   * selling at the regular price (the October 2027 push does exactly that).
+   */
+  foundingCap: 25,
+  /** Demand gate: confirmed home members by 15 December 2027. */
+  memberGate: 30,
+  /**
+   * Homes one truck can clear inside the 5-hour storm window. This — not the
+   * founding cohort — is what "the route is full" means, and hitting it is
+   * what triggers the tractor decision.
+   */
+  routeCapHomes: 32,
   snowTriggerCm: 5,
 } as const;
 
@@ -36,7 +52,7 @@ export type Tier = {
   name: string;
   /**
    * Monthly price in integer cents, pre-tax — the FOUNDING rate the first
-   * {@link PILOT.memberCap} members pay, locked for their entire first year.
+   * {@link LAUNCH.foundingCap} members pay, locked for their entire first year.
    * Cottage Watch is a range — this is the entry point.
    */
   monthlyCents: number;
@@ -54,7 +70,10 @@ export type Tier = {
   /** The small note beside the price. */
   priceNote: string;
   ctaLabel: string;
-  /** Verbatim from the original site — this copy is tested. */
+  /**
+   * The bullets on the tier card. Ordered the way a member meets the service:
+   * spring first, because April 2027 is day one.
+   */
   features: string[];
   /** Longer inclusion list for /memberships. */
   detail: string[];
@@ -75,8 +94,9 @@ export const TIERS: readonly Tier[] = [
     priceNote: 'every month, all year',
     ctaLabel: 'Reserve my spot',
     features: [
-      'Lawn cut as it needs it, spring through fall — we watch the grass, not the calendar',
-      'Spring cleanup in April, full leaf cleanup before the snow flies',
+      'Spring cleanup in April — winter sand and debris off the lawn and beds',
+      'Lawn cut as it needs it, May to mid-October — we watch the grass, not the calendar',
+      'Full leaf cleanup in the fall, before the snow flies',
       'Snow cleared automatically at 5 cm, every storm, all winter',
       'The ridge the city plow leaves: included, every time',
       'Front walk, steps and door paths shovelled and salted, every visit: included',
@@ -105,7 +125,7 @@ export const TIERS: readonly Tier[] = [
     ctaLabel: 'Reserve my spot',
     features: [
       'Everything in Seasons, plus:',
-      'The full lawn program: fertilizer spring, summer and fall, with overseeding',
+      'The full lawn program from the first spring: fertilizer spring, summer and fall, with overseeding',
       'Eavestroughs cleaned twice a year — spring, and after the leaves drop',
       'Before-and-after photos of every eavestrough clean, sent to you or the family group chat',
     ],
@@ -129,7 +149,7 @@ export const TIERS: readonly Tier[] = [
     ctaLabel: 'Watch my cottage',
     features: [
       'Walk-around and interior check: doors, windows, heat, hydro, sump',
-      'Fall closing and spring opening, leak and ice-dam scan, after-storm visits',
+      'Spring opening and fall closing, leak and ice-dam scan, after-storm visits',
       'Photo report to your phone after every single visit',
       'Grass cutting and arrival-day driveway clearing available as add-ons',
     ],
@@ -137,8 +157,8 @@ export const TIERS: readonly Tier[] = [
       'One or two scheduled visits a month, depending on the plan you pick.',
       'Outside: doors, windows, roofline, trees, and anything the last storm moved.',
       'Inside: heat holding, hydro on, sump working, and a proper look for leaks.',
-      'Fall closing — water off and drained, and the place buttoned up for winter.',
       'Spring opening — water back on, lines checked, and the place ready for the season.',
+      'Fall closing — water off and drained, and the place buttoned up for winter.',
       'An extra visit after a serious storm, at no charge.',
       'A photo report to your phone after every single visit. This is the whole product.',
       'Grass through the summer available as an add-on, quoted per property, so the place never looks empty.',
@@ -251,7 +271,7 @@ export const NEVER_OFFERED = [
     what: 'Pesticide or weed spraying',
     why: 'That legally requires a licensed exterminator in Ontario, and we stay on the maintenance side of that line.',
   },
-  { what: 'Window cleaning', why: 'Not during the pilot season — we’d rather do a few things properly.' },
+  { what: 'Window cleaning', why: 'Not in our first year — we’d rather do a few things properly.' },
   { what: 'Personal care or health monitoring', why: 'We look after the property. Care is somebody else’s trade.' },
 ] as const;
 
@@ -273,8 +293,10 @@ export const COPY = {
   familyLine: 'It’s the text that replaces the worry.',
   monthlyLine: 'Billed monthly, never a season ahead.',
   ridgeLine: 'The ridge the city plow leaves: included, every time.',
-  waitlistLine: 'We’re full this winter; you’re first on the spring list.',
-  foundingLine: `Founding memberships · ${PILOT.memberCap} spots · service starts ${PILOT.serviceStartLabel}`,
+  waitlistLine: 'The route is full for this season; you’re first on the list when the next spot opens.',
+  foundingLine: `Founding rate · first ${LAUNCH.foundingCap} memberships · service starts ${LAUNCH.serviceStartLabel}`,
+  /** The one-line answer to "when do you actually start?". Render it, never retype it. */
+  serviceStartLine: `Reserve now, nothing charged today — we start with ${LAUNCH.firstVisitLabel}.`,
   /** Under the struck-through regular price on the tier cards. */
   foundingRateLine: 'Founding rate, locked for your entire first year.',
   trustStrip: 'Insured · Police-checked · Billed monthly, never a season ahead',

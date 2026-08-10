@@ -2,11 +2,13 @@ import 'server-only';
 
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getSetting } from '@/lib/settings';
-import { PILOT } from '@/lib/constants';
+import { LAUNCH } from '@/lib/constants';
 
 /**
  * The kitchen-table scoreboard from docs/product-brief.md. Six numbers that
- * decide whether the pilot goes ahead, each with a target and a colour.
+ * decide whether the business goes on past the launch year, each with a target
+ * and a colour. Rebaselined 2026-08-09 for the April 2027 – March 2028 launch
+ * year: demand gate 30+ members by 15 Dec 2027, reviews 20+ by 31 Mar 2028.
  */
 export type GateTone = 'green' | 'amber' | 'red';
 
@@ -22,7 +24,7 @@ function tone(ok: boolean, close: boolean): GateTone {
   return ok ? 'green' : close ? 'amber' : 'red';
 }
 
-export async function getPilotGates(): Promise<Gate[]> {
+export async function getLaunchGates(): Promise<Gate[]> {
   const db = createAdminClient();
 
   const [{ data: memberships }, { data: visits }, { data: cancels }, reviewCount] = await Promise.all([
@@ -43,10 +45,13 @@ export async function getPilotGates(): Promise<Gate[]> {
   return [
     {
       label: 'Members',
-      value: `${members} of ${PILOT.memberCap}`,
-      target: `${PILOT.memberGate}+ by Dec 15`,
-      tone: tone(members >= PILOT.memberGate, members >= PILOT.memberGate - 4),
-      hint: members >= PILOT.memberCap ? 'Route is full — start the spring waitlist.' : undefined,
+      value: `${members} of ${LAUNCH.routeCapHomes}`,
+      target: `${LAUNCH.memberGate}+ by Dec 15, 2027`,
+      tone: tone(members >= LAUNCH.memberGate, members >= LAUNCH.memberGate - 4),
+      hint:
+        members >= LAUNCH.foundingCap
+          ? `Founding rates are gone — number ${LAUNCH.foundingCap + 1} onward joins at the regular price.`
+          : undefined,
     },
     {
       label: 'Seasons+ attach',
@@ -70,15 +75,19 @@ export async function getPilotGates(): Promise<Gate[]> {
     {
       label: 'Google reviews',
       value: String(reviews),
-      target: '12+ at 4.8',
-      tone: tone(reviews >= 12, reviews >= 8),
+      target: '20+ by Mar 31, 2028',
+      tone: tone(reviews >= 20, reviews >= 14),
       hint: 'Counted by hand — update it in settings.',
     },
     {
       label: 'Route capacity',
-      value: `${members} of ${PILOT.memberCap}`,
-      target: '18–20 driveways per truck',
-      tone: tone(members <= PILOT.memberCap, members <= PILOT.memberCap + 2),
+      value: `${members} of ${LAUNCH.routeCapHomes}`,
+      target: `${LAUNCH.routeCapHomes} driveways per truck at 5 cm`,
+      tone: tone(members <= LAUNCH.routeCapHomes, members <= LAUNCH.routeCapHomes + 2),
+      hint:
+        members >= LAUNCH.routeCapHomes
+          ? 'At the storm-window limit — this is the tractor decision, not a waitlist.'
+          : undefined,
     },
   ];
 }

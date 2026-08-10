@@ -4,7 +4,10 @@
  * search engines and LLM crawlers see the same thing the humans do.
  */
 
-import { BUSINESS, TIERS, type Tier } from '@/lib/constants';
+import { BUSINESS, LAUNCH, TIERS, type Tier } from '@/lib/constants';
+
+/** ISO date the memberships actually begin — the April 2027 cleanup round. */
+const AVAILABILITY_STARTS = '2027-04-01';
 import type { Faq } from '@/lib/faq';
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
@@ -37,6 +40,7 @@ function tierOffer(tier: Tier) {
     description: tier.tagline,
     priceCurrency: 'CAD',
     price: (tier.monthlyCents / 100).toFixed(2),
+    availabilityStarts: AVAILABILITY_STARTS,
     priceSpecification: {
       '@type': 'UnitPriceSpecification',
       price: (tier.monthlyCents / 100).toFixed(2),
@@ -53,8 +57,7 @@ export function localBusinessJsonLd() {
     '@context': 'https://schema.org',
     ...PROVIDER,
     alternateName: BUSINESS.tagline,
-    description:
-      'Year-round home care membership: lawn, leaves, eavestroughs and snow clearing at 5 cm with the plow ridge included, plus a photo report after every visit.',
+    description: `Year-round home care membership: lawn, leaves, eavestroughs and snow clearing at ${LAUNCH.snowTriggerCm} cm with the plow ridge included, plus a photo report after every visit. Memberships open now; service starts ${LAUNCH.serviceStartLabel}.`,
     priceRange: '$$',
     currenciesAccepted: 'CAD',
     paymentAccepted: 'Credit Card, E-transfer',
@@ -102,7 +105,7 @@ export function cottageWatchJsonLd() {
     name: 'Cottage Watch',
     serviceType: 'Property checks and cottage watch',
     description:
-      'Scheduled checks on St. Joseph Island cottages: doors, windows, heat, hydro, sump and leak scan, fall closing and spring opening, after-storm visits, and a photo report after every single visit. Billed monthly.',
+      'Scheduled checks on St. Joseph Island cottages: doors, windows, heat, hydro, sump and leak scan, spring opening and fall closing, after-storm visits, and a photo report after every single visit. Billed monthly.',
     url: `${SITE_URL}/cottage-watch`,
     provider: PROVIDER,
     areaServed: AREA_SERVED[1],

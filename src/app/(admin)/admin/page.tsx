@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { requireStaff } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
-import { getPilotGates } from '@/lib/gates';
+import { getLaunchGates } from '@/lib/gates';
 import { ButtonLink, Button } from '@/components/ui/Button';
 import { formatVisitDate, visitLabel } from '@/lib/visit-labels';
 import { resolveCancelRequest } from '@/lib/actions/schedule';
@@ -41,7 +41,7 @@ export default async function AdminHomePage() {
     supabase.from('cancel_requests').select('*').eq('status', 'open').order('created_at', { ascending: false }),
     supabase.from('invoices').select('*').eq('status', 'sent').eq('method', 'card'),
     supabase.from('properties').select('id, address, route_order'),
-    getPilotGates(),
+    getLaunchGates(),
   ]);
 
   const addressById = new Map((properties ?? []).map((p) => [p.id, p.address]));
@@ -158,9 +158,9 @@ export default async function AdminHomePage() {
         )}
       </section>
 
-      {/* Pilot gates */}
+      {/* Launch gates */}
       <section className="mt-10">
-        <h2 className="text-2xl">Pilot gates</h2>
+        <h2 className="text-2xl">Launch gates</h2>
         <p className="mt-1 text-slate">The six numbers the kitchen-table review actually turns on.</p>
         <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {gates.map((gate) => (

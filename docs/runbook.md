@@ -103,7 +103,7 @@ The number does not answer calls itself — it forwards to the GM's cell.
    voicemail recording lands in Twilio → Monitor → Logs → Calls.
 
 Billing: forwarded calls bill two legs (inbound to Twilio + outbound to the cell), roughly a cent a
-minute each. At pilot volume this is pennies a month.
+minute each. At launch-year volume this is pennies a month.
 
 If the GM would rather callers reach their cell directly, that is fine — but then set `BUSINESS.phone`
 to the cell and accept that the number texting members differs from the number on the website. One
@@ -207,17 +207,23 @@ Supabase. They keep getting email if they have an address on file.
 
 ## Seasonal calendar
 
+Day one is **April 2027**. The launch year runs April 2027 – March 2028.
+
 | When | What | Where |
 |---|---|---|
-| Early September | Book the fall mowing round | `/admin/visits` → bulk |
+| April | Spring cleanup round, all home members; cottage openings | `/admin/visits` → bulk |
+| Early May | Book the mowing round | `/admin/visits` → bulk |
+| May–mid-Oct | Mow as the lawn needs it; fertilizer spring/summer, Seasons+ only | `/admin/visits` |
+| Spring + after leaf drop | Eavestroughs, Seasons+ only | `/admin/visits` |
+| First week, monthly | Generate e-transfer invoices | `/admin/billing` |
+| Once a member has 3+ visits | Google review ask | `/admin/campaigns` |
+| Oct 15 | The second selling push — 14 more homes at standard pricing | `/admin/leads` |
 | September | Fertilizer and overseeding, Seasons+ only | `/admin/visits` → Seasons+ |
 | Late October | Full leaf cleanup, all home members | `/admin/visits` |
-| After leaf drop | Eavestroughs, Seasons+ only | `/admin/visits` |
-| First week, monthly | Generate e-transfer invoices | `/admin/billing` |
-| November | Google review ask — 3+ visits only | `/admin/campaigns` |
 | Any 5 cm | Dispatch | `/admin/dispatch` |
-| February | Referral ask, then year-round conversion | `/admin/campaigns` |
-| At 25 members | Turn on waitlist mode | `/admin/leads` |
+| February | Referral ask, then the founding-rate step-up note | `/admin/campaigns` |
+| At 25 members | Founding rates are gone — quote new leads at the regular price | `/admin/leads` |
+| At 32 members | Route is full at the storm-window limit — waitlist mode on | `/admin/leads` |
 
 ---
 

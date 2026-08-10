@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { requireStaff } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { NewDispatchForm } from '@/components/admin/NewDispatchForm';
-import { PILOT } from '@/lib/constants';
+import { LAUNCH } from '@/lib/constants';
 
 export const metadata: Metadata = { title: 'Dispatch', robots: { index: false } };
 export const dynamic = 'force-dynamic';
@@ -66,7 +66,7 @@ export default async function DispatchPage() {
       <section className="mt-6 rounded-card border border-line bg-white p-6">
         <h2 className="text-2xl">New dispatch</h2>
         <p className="mt-1 text-slate">
-          {PILOT.snowTriggerCm} cm and we go. Every active home member gets a snow visit, in route order.
+          {LAUNCH.snowTriggerCm} cm and we go. Every active home member gets a snow visit, in route order.
         </p>
         <div className="mt-4">
           <NewDispatchForm today={today} />

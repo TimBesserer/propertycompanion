@@ -3,7 +3,7 @@ import { requireStaff } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { getSetting } from '@/lib/settings';
 import { serviceLabel, type ServiceValue } from '@/lib/schemas/lead-options';
-import { PILOT, TIERS } from '@/lib/constants';
+import { LAUNCH, TIERS } from '@/lib/constants';
 import { AREA_LABELS, type Area, type LeadStatus } from '@/types/domain';
 import { ConvertLeadForm } from '@/components/admin/ConvertLeadForm';
 import { Button } from '@/components/ui/Button';
@@ -52,7 +52,10 @@ export default async function AdminLeadsPage() {
   const newCount = rows.filter((l) => l.status === 'new').length;
   const wonCount = rows.filter((l) => l.status === 'won').length;
   const liveMembers = (memberships ?? []).filter((m) => m.status === 'active' || m.status === 'pending').length;
-  const routeFull = liveMembers >= PILOT.memberCap;
+  // "Full" is the truck's 5-cm storm window (32 driveways), not the founding
+  // cohort — past the founding 25 we keep selling at the regular price.
+  const routeFull = liveMembers >= LAUNCH.routeCapHomes;
+  const foundingGone = liveMembers >= LAUNCH.foundingCap;
 
   return (
     <div>
@@ -62,12 +65,21 @@ export default async function AdminLeadsPage() {
       <div className="mt-5 grid gap-4 sm:grid-cols-3">
         <Stat label="New, needs a call" value={String(newCount)} tone={newCount > 0 ? 'amber' : 'plain'} />
         <Stat label="Won" value={String(wonCount)} />
-        <Stat label="Members on the route" value={`${liveMembers} of ${PILOT.memberCap}`} tone={routeFull ? 'red' : 'plain'} />
+        <Stat
+          label="Members on the route"
+          value={`${liveMembers} of ${LAUNCH.routeCapHomes}`}
+          tone={routeFull ? 'red' : 'plain'}
+        />
       </div>
 
       {routeFull ? (
         <p className="mt-5 rounded-card border-2 border-[#8a1f1f] bg-white p-5 font-sans text-lg font-bold text-[#8a1f1f]">
-          Route is full — start the spring waitlist.
+          Route is full — {LAUNCH.routeCapHomes} driveways is the truck’s 5 cm storm window. Start the waitlist, or make
+          the tractor call.
+        </p>
+      ) : foundingGone ? (
+        <p className="mt-5 rounded-card border-2 border-amber bg-amber-lt p-5 font-sans text-lg font-bold text-navy">
+          All {LAUNCH.foundingCap} founding rates are taken — quote new leads at the regular price.
         </p>
       ) : null}
 
@@ -75,7 +87,7 @@ export default async function AdminLeadsPage() {
       <form action={setWaitlistMode} className="mt-5 rounded-card border border-line bg-white p-5">
         <input type="hidden" name="enabled" value={waitlist ? 'false' : 'true'} />
         <p className="font-sans text-lg font-bold text-navy">
-          Waitlist mode: {waitlist ? 'ON — /reserve asks for the spring list' : 'OFF — /reserve sells founding spots'}
+          Waitlist mode: {waitlist ? 'ON — /reserve collects the waitlist' : 'OFF — /reserve sells founding spots'}
         </p>
         <p className="mt-1 text-slate">
           Flipping this changes the heading, the button and the confirmation copy on /reserve immediately. Leads still

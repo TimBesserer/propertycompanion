@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 import { PhoneLink } from '@/components/ui/PhoneLink';
 import { ReserveForm } from '@/components/marketing/ReserveForm';
-import { COPY, PILOT } from '@/lib/constants';
+import { COPY, LAUNCH } from '@/lib/constants';
 import { isWaitlistMode } from '@/lib/settings';
 import { SERVICE_OPTIONS, type ServiceValue } from '@/lib/schemas/lead-options';
 
 export const metadata: Metadata = {
   title: 'Reserve a founding spot',
   description:
-    'Reserve one of the 25 founding memberships in Sault Ste. Marie and St. Joseph Island — founding rate locked for your first year, service starts September 2026. Billed monthly, never a season ahead.',
+    'Reserve one of the 25 founding memberships in Sault Ste. Marie and St. Joseph Island — founding rate locked for your first year, service starts April 2027. Nothing charged today. Billed monthly, never a season ahead.',
   alternates: { canonical: '/reserve' },
 };
 
@@ -29,7 +29,7 @@ export default async function ReservePage({ searchParams }: { searchParams: Prom
     <div className="py-12">
       <div className="container-pc max-w-3xl">
         <h1 className="text-4xl">
-          {waitlist ? 'Join the spring waitlist' : `Reserve one of the ${PILOT.memberCap} founding spots`}
+          {waitlist ? 'Join the waitlist' : `Reserve one of the ${LAUNCH.foundingCap} founding spots`}
         </h1>
 
         {waitlist ? (
@@ -38,10 +38,16 @@ export default async function ReservePage({ searchParams }: { searchParams: Prom
             again — before we advertise anywhere.
           </p>
         ) : (
-          <p className="mt-5 text-lg">
-            Tell us where the property is and what you need. We’ll take a quick look at it, confirm your price, and call
-            you back — usually within the hour. Nothing is charged today. {COPY.monthlyLine}
-          </p>
+          <>
+            <p className="mt-5 text-lg">
+              Tell us where the property is and what you need. We’ll take a quick look at it, confirm your price, and
+              call you back — usually within the hour.
+            </p>
+            <p className="mt-4 text-lg">
+              <strong>{COPY.serviceStartLine}</strong> Your founding rate is held from the day you reserve and locked
+              for your whole first year. {COPY.monthlyLine}
+            </p>
+          </>
         )}
 
         <div className="mt-8">

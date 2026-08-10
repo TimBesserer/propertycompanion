@@ -5,19 +5,19 @@ import { FaqList } from '@/components/marketing/FaqList';
 import { JsonLd } from '@/components/marketing/JsonLd';
 import { HOME_FAQS } from '@/lib/faq';
 import { localBusinessJsonLd } from '@/lib/seo';
-import { BUSINESS, COPY, PILOT, TRUST_PILLARS } from '@/lib/constants';
+import { BUSINESS, COPY, LAUNCH, TRUST_PILLARS } from '@/lib/constants';
 import { formatCentsShort } from '@/lib/money';
 import { ADD_ONS } from '@/lib/constants';
 
 export const metadata: Metadata = {
   title: `${BUSINESS.name} · ${BUSINESS.tagline} · Sault Ste. Marie & St. Joseph Island`,
   description:
-    'Lawn cut and fed, leaves cleaned up, eavestroughs cleared, snow removed at 5 cm with the ridge included, and a photo when it’s done. One home care membership, every season of the year, for Sault Ste. Marie and St. Joseph Island. Billed monthly, never a season ahead.',
+    'Lawn cut and fed, leaves cleaned up, eavestroughs cleared, snow removed at 5 cm with the ridge included, and a photo when it’s done. One home care membership, every season of the year, for Sault Ste. Marie and St. Joseph Island. Founding memberships open now, service starts April 2027. Billed monthly, never a season ahead.',
   alternates: { canonical: '/' },
   openGraph: {
     title: `${BUSINESS.name} · ${BUSINESS.tagline}`,
     description:
-      'One home care membership, all year round. Snow at 5 cm with the ridge included, and a photo to your phone after every visit. Billed monthly, never a season ahead.',
+      'One home care membership, all year round, starting April 2027. Snow at 5 cm with the ridge included, and a photo to your phone after every visit. Billed monthly, never a season ahead.',
     type: 'website',
     locale: 'en_CA',
   },
@@ -27,12 +27,12 @@ const STEPS = [
   {
     n: 1,
     title: 'Join in one call',
-    body: 'Call, text, or use the form. We confirm your price from a quick look at your property, and you’re on the route. No contract to sign, no season to prepay.',
+    body: 'Call, text, or use the form. We confirm your price from a quick look at your property, and you’re on the route. Nothing is charged when you reserve — the first bill comes at the end of the first month we work. No contract to sign, no season to prepay.',
   },
   {
     n: 2,
     title: 'We just come',
-    body: 'Spring cleanup, cuts when the lawn needs them, fertilizer, leaves, eavestroughs — all on a rhythm you never have to think about. In winter we come automatically at 5 cm, driveway and plow ridge, every storm. You never phone around for anything again.',
+    body: 'It starts with the April cleanup, then cuts when the lawn needs them, fertilizer, leaves, eavestroughs — all on a rhythm you never have to think about. Come winter we arrive automatically at 5 cm, driveway and plow ridge, every storm. You never phone around for anything again.',
   },
   {
     n: 3,
@@ -51,9 +51,9 @@ export default function HomePage() {
         <div className="container-pc">
           <h1 className="mx-auto max-w-4xl text-4xl text-white">{COPY.heroHeadline}</h1>
           <p className="mx-auto mt-5 max-w-3xl text-xl text-white/95">
-            Grass cut and fed, spring to fall. Leaves gone in October. Eavestroughs cleaned after they drop. Snow
-            cleared automatically at {PILOT.snowTriggerCm} cm all winter, ridge included. A photo to your phone after
-            every visit.
+            It starts with the spring cleanup in April. Grass cut and fed right through the summer. Leaves gone in
+            October. Eavestroughs cleaned after they drop. Then snow cleared automatically at {LAUNCH.snowTriggerCm} cm
+            all winter, ridge included. A photo to your phone after every visit.
           </p>
           <p className="mt-4 font-sans text-[17px] text-white/80">
             Serving Sault Ste. Marie · Cottage checks on St. Joseph Island
@@ -79,11 +79,12 @@ export default function HomePage() {
         <div className="container-pc">
           <p className="mx-auto max-w-4xl">
             <strong className="font-sans text-navy">
-              Founding memberships, {PILOT.memberCap} only. Service starts this September.
+              Founding memberships are open now. Service starts {LAUNCH.serviceStartLabel}.
             </strong>{' '}
-            Join as one of the first {PILOT.memberCap} and your founding rate — $20 to $26 a month under the regular
-            price — is locked for your entire first year. Billed monthly. Cancel anytime. Nobody ever pays a season
-            ahead.
+            We begin with {LAUNCH.firstVisitLabel} and look after the property from there — lawn all summer, leaves in
+            the fall, snow all winter. Reserve one of the first {LAUNCH.foundingCap} and your founding rate — $20 to $26
+            a month under the regular price — is locked for your entire first year. Nothing is charged today. Billed
+            monthly once we start. Cancel anytime. Nobody ever pays a season ahead.
           </p>
         </div>
       </aside>
