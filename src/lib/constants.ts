@@ -160,7 +160,7 @@ export const TIERS: readonly Tier[] = [
     features: [
       'A check every week or every two weeks, on a schedule you pick',
       'A walk around the outside, then inside: heat, propane, doors, windows, leaks',
-      'A photo report emailed to you and your family after every visit. No sign-in, no app.',
+      'A photo report emailed to you and your family after every visit.',
       'A cleared path to the door and the propane tank, and the end of the driveway, as a quoted add-on',
     ],
     detail: [
@@ -168,7 +168,7 @@ export const TIERS: readonly Tier[] = [
       'Outside: a walk all the way around. Doors, windows, the roofline, and anything the wind moved.',
       'Inside: the heat running and the thermostat reading photographed, the propane level, doors and windows locked, and a proper look for leaks.',
       'If something is wrong, we call you first. If you’d like, we also call your heating or propane company and let them in, at no extra charge.',
-      'A photo report emailed to you, and to anyone in the family you name, after every single visit. Nobody has to sign in to anything.',
+      'A photo report emailed to you, and to anyone in the family you name, after every single visit.',
       'A short text when we’ve been, so you know the report is waiting.',
       'Add-on: a blown path to the door and the propane tank, and the end of the driveway cleared. Quoted per property.',
     ],

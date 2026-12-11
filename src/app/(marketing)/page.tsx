@@ -35,7 +35,7 @@ const STEPS = [
   {
     n: 3,
     title: 'The photos come to you',
-    body: 'After every visit the photo report lands in your email, and in your son’s or daughter’s too if you like, wherever they live. No sign-in, no app. If something’s wrong, we phone you first.',
+    body: 'After every visit the photo report lands in your email, and in your son’s or daughter’s too if you like, wherever they live. If something’s wrong, we phone you first.',
   },
 ];
 

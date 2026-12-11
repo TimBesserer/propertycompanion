@@ -26,7 +26,7 @@ const STEPS = [
   },
   {
     title: 'Everyone gets the photos',
-    body: 'After every visit the photo report goes by email to your parents and to you, and to a brother or sister too if they want it. Nobody has to sign in to anything.',
+    body: 'After every visit the photo report goes by email to your parents and to you, and to a brother or sister too if they want it.',
   },
   {
     title: 'You get the bill, if you like',
