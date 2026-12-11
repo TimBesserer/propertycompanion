@@ -170,6 +170,7 @@ test.describe('SEO and ops', () => {
     const body = await (await request.get('/sitemap.xml')).text();
     expect(body).toContain('/property-watch');
     expect(body).toContain('/lawn-care');
+    expect(body).toContain('/privacy');
     expect(body).not.toContain('/memberships');
     expect(body).not.toContain('/admin');
   });

@@ -41,6 +41,7 @@ export function SiteFooter() {
               { href: '/families', label: 'For families' },
               { href: '/faq', label: 'Questions' },
               { href: '/reserve', label: 'Reserve your spot' },
+              { href: '/privacy', label: 'Privacy' },
               { href: '/portal', label: 'Staff sign in' },
             ].map((item) => (
               <li key={item.href}>
