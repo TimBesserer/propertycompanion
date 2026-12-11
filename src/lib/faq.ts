@@ -13,7 +13,7 @@ export const FAQS: Faq[] = [
   {
     homePage: true,
     q: 'When do you start?',
-    a: 'Property Watch can start this week: call us, we look at the place, sort out the keys and start checking. Lawn care starts with the spring cleanup in April 2027. You can reserve either one now and nothing is charged today; your first bill comes after the first month we work.',
+    a: 'Property Watch starts as soon as we’ve looked at the place and sorted out the keys. Call us and we’ll set it up. Lawn care starts with the spring cleanup in April 2027. You can reserve either one now and nothing is charged today; your first bill comes after the first month we work.',
   },
   {
     homePage: true,
@@ -23,7 +23,7 @@ export const FAQS: Faq[] = [
   {
     homePage: true,
     q: 'What happens if you find a problem?',
-    a: 'We phone you first, right from the house. If it can’t wait, like no heat, a leak, or propane running low, we call the heating or propane company you’ve told us to use and let them in. You tell us who those are when we set things up, so nobody is hunting for a number when it matters.',
+    a: 'We phone you first, right from the house, and tell you what we found. Most people like to call their own heating or propane company, and that’s fine. If you’d rather we make the call and let the technician in, just say so. There’s no extra charge for that.',
   },
   {
     homePage: true,

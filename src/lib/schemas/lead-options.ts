@@ -12,7 +12,7 @@ export function lowerFirst(text: string): string {
 
 /** What the reserve form offers since 2026-12-11 (prompt 13). */
 export const SERVICE_OPTIONS = [
-  { value: 'property_watch', label: `Property Watch (${lowerFirst(SERVICE_STARTS.propertyWatch)})` },
+  { value: 'property_watch', label: 'Property Watch' },
   { value: 'lawn_care', label: `Lawn Care (${lowerFirst(SERVICE_STARTS.lawnCare)})` },
   { value: 'both', label: 'Both: Property Watch now, Lawn Care in April' },
   { value: 'not_sure', label: 'Not sure yet, let’s talk' },

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { ButtonLink } from '@/components/ui/Button';
 import { PhoneLink } from '@/components/ui/PhoneLink';
 import { JsonLd } from '@/components/marketing/JsonLd';
-import { COPY, SERVICE_STARTS, getTier } from '@/lib/constants';
+import { COPY, getTier } from '@/lib/constants';
 import { propertyWatchJsonLd } from '@/lib/seo';
 
 export const metadata: Metadata = {
@@ -54,7 +54,6 @@ export default function PropertyWatchPage() {
             </p>
             <p className="mt-5 font-sans text-2xl font-bold text-navy">
               {COPY.quotedLine}
-              <span className="block text-[17px] font-normal text-ink">{SERVICE_STARTS.propertyWatch}</span>
             </p>
             <div className="mt-7">
               <ButtonLink href="/reserve?tier=property_watch" size="lg">
@@ -90,9 +89,9 @@ export default function PropertyWatchPage() {
           <section className="mt-14">
             <h2 className="text-3xl">If we find a problem</h2>
             <p className="mt-3 max-w-prose">
-              We phone you first, from the house. If it can’t wait, like no heat, a leak, or the propane running low, we
-              call the heating or propane company you’ve told us to use and let them in. You tell us who those are when we
-              set things up, so nobody is scrambling for a number at the worst moment.
+              We phone you first, from the house, and tell you what we found. Most people like to call their own heating
+              or propane company, and that’s fine. If you’d rather we make the call and let the technician in, just say
+              so. There’s no extra charge for that.
             </p>
           </section>
 

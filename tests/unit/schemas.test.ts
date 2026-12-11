@@ -80,7 +80,7 @@ describe('serviceLabel', () => {
     // Leads stored before 2026-12-11 keep their old values and still read properly in admin.
     expect(serviceLabel('seasons')).toBe('Seasons membership (my home)');
     expect(serviceLabel('parents')).toBe('A membership for my parents’ home');
-    expect(serviceLabel('property_watch')).toBe('Property Watch (starts this week)');
+    expect(serviceLabel('property_watch')).toBe('Property Watch');
     expect(serviceLabel('lawn_care')).toBe('Lawn Care (starts April 2027)');
   });
 

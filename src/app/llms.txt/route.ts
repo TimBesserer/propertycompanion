@@ -23,7 +23,7 @@ Service area: homes and cottages in Sault Ste. Marie, on St. Joseph Island, and 
 Phone: ${BUSINESS.phone} (call or text, ${BUSINESS.hours}). Email: ${BUSINESS.email}.
 ${COPY.serviceStartLine}
 
-## ${watch.name} (${lowerFirst(SERVICE_STARTS.propertyWatch)})
+## ${watch.name}
 
 ${watch.tagline}. ${COPY.quotedLine}.
 

@@ -167,7 +167,7 @@ export const TIERS: readonly Tier[] = [
       'Homes and cottages in Sault Ste. Marie, on St. Joseph Island, and along Highway 17 in between (Echo Bay, Laird, Desbarats), checked every week or every two weeks.',
       'Outside: a walk all the way around. Doors, windows, the roofline, and anything the wind moved.',
       'Inside: the heat running and the thermostat reading photographed, the propane level, doors and windows locked, and a proper look for leaks.',
-      'If something is wrong, we call you first. Then, if you want us to, the heating or propane company you choose.',
+      'If something is wrong, we call you first. If you’d like, we also call your heating or propane company and let them in, at no extra charge.',
       'A photo report emailed to you, and to anyone in the family you name, after every single visit. Nobody has to sign in to anything.',
       'A short text when we’ve been, so you know the report is waiting.',
       'Add-on: a blown path to the door and the propane tank, and the end of the driveway cleared. Quoted per property.',
@@ -186,7 +186,6 @@ export function getTier(id: TierId): Tier {
  * Property Watch is available now; Lawn Care opens with the April 2027 round.
  */
 export const SERVICE_STARTS = {
-  propertyWatch: 'Starts this week',
   lawnCare: `Starts ${LAUNCH.serviceStartLabel}`,
 } as const;
 
@@ -355,7 +354,7 @@ export const COPY = {
   referralLine: '$50 off for each neighbour you refer who signs.',
   waitlistLine: 'The route is full for this season; you’re first on the list when the next spot opens.',
   /** The one-line answer to "when do you actually start?". Render it, never retype it. */
-  serviceStartLine: `Reserve now, nothing charged today. Property Watch can start this week; lawn care starts with ${LAUNCH.firstVisitLabel}.`,
+  serviceStartLine: `Reserve now, nothing charged today. Property Watch starts once we’ve seen the place and sorted out the keys; lawn care starts with ${LAUNCH.firstVisitLabel}.`,
   trustStrip: 'Insured · Police-checked · Billed monthly · Cancel anytime',
 } as const;
 

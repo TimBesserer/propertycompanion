@@ -8,7 +8,7 @@ import { SERVICE_OPTIONS, type CurrentServiceValue } from '@/lib/schemas/lead-op
 export const metadata: Metadata = {
   title: 'Reserve your spot',
   description:
-    'Reserve Property Watch for an empty home or cottage in Sault Ste. Marie or on St. Joseph Island (it can start this week), or lawn care from April 2027. Quoted per property, nothing charged today, billed monthly.',
+    'Reserve Property Watch for an empty home or cottage in Sault Ste. Marie, on St. Joseph Island or along Highway 17 in between, or lawn care from April 2027. Quoted per property, nothing charged today, billed monthly.',
   alternates: { canonical: '/reserve' },
 };
 
