@@ -53,7 +53,7 @@ export default function HomePage() {
           <h1 className="mx-auto mt-3 max-w-4xl text-4xl text-white">{COPY.heroHeadline}</h1>
           <p className="mx-auto mt-5 max-w-3xl text-xl text-white/95">{COPY.heroSub}</p>
           <p className="mt-4 font-sans text-[17px] text-white/90">
-            {SERVICE_STARTS.propertyWatch} · {COPY.quotedLine} · {COPY.photoPromise}
+            {COPY.quotedLine} · {COPY.photoPromise}
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <ButtonLink href="/reserve?tier=property_watch" size="lg">

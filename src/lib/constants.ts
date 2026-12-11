@@ -342,7 +342,7 @@ export const TRUST_PILLARS = [
 export const COPY = {
   heroHeadline: 'Away this winter? We check on the house and send you the photos.',
   heroSub:
-    'Property Watch for empty homes and cottages in Sault Ste. Marie and on St. Joseph Island. Every week or every two weeks we walk around the place, go inside, check the heat, the propane, the doors and the windows, and email you the photos.',
+    'Property Watch for empty homes and cottages in Sault Ste. Marie, on St. Joseph Island, and along Highway 17 in between (Echo Bay, Laird, Desbarats). Every week or every two weeks we walk around the place, go inside, check the heat, the propane, the doors and the windows, and email you the photos.',
   photoPromise: 'Photos by email after every visit.',
   weJustCome: 'We just come.',
   familyLine: 'It’s the email that replaces the worry.',
