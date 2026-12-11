@@ -16,9 +16,15 @@ export function PhoneLink({
 }) {
   return (
     <span className={cn('font-sans', className)}>
+      {/* The base `a { color: navy }` rule would beat a colour class on the
+          wrapper and paint the number navy-on-navy in the footer and every navy
+          band. When the caller sets a colour, the link inherits it. */}
       <a
         href={BUSINESS.phoneHref}
-        className="font-bold underline decoration-2 underline-offset-4 hover:no-underline focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-amber"
+        className={cn(
+          'font-bold underline decoration-2 underline-offset-4 hover:no-underline focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-amber',
+          className && 'text-inherit',
+        )}
       >
         {label ?? BUSINESS.phone}
       </a>

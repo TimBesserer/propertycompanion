@@ -1,12 +1,14 @@
 import { z } from 'zod';
+import { SERVICE_VALUES } from './lead-options';
 
 /**
  * One schema, used by the client form and the server action. Kept forgiving:
  * the audience is 65+ and phone-first, so we ask for as little as possible and
  * never reject somebody for formatting their phone number their own way.
  */
-export { SERVICE_OPTIONS, AREA_OPTIONS, serviceLabel } from './lead-options';
-export type { ServiceValue } from './lead-options';
+
+export { SERVICE_OPTIONS, LEGACY_SERVICE_OPTIONS, AREA_OPTIONS, serviceLabel } from './lead-options';
+export type { CurrentServiceValue, ServiceValue } from './lead-options';
 
 /** A phone number with at least 10 digits in it, however they typed it. */
 const phone = z
@@ -28,10 +30,11 @@ export const reserveSchema = z.object({
   email: optionalEmail,
   address: z.string().trim().min(4, 'Please give us the property address.').max(300),
   area: z.enum(['soo', 'st_joseph'], { message: 'Please choose an area.' }),
-  service_interest: z.enum(['seasons', 'seasons_plus', 'parents', 'cottage_watch', 'not_sure']),
+  /** Current choices plus the legacy ones, so older leads and old links still parse. */
+  service_interest: z.enum(SERVICE_VALUES),
   heard_from: z.string().trim().max(300).optional(),
   notes: z.string().trim().max(2000).optional(),
-  /** Shown only when "for my parents' home" is chosen. */
+  /** Shown when the "it's my parents' place" box is ticked. */
   parents_address: z.string().trim().max(300).optional(),
   parents_contact: z.string().trim().max(300).optional(),
   /** Honeypot — humans never fill this in. */

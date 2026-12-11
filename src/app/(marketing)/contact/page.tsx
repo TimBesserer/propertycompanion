@@ -6,7 +6,7 @@ import { BUSINESS } from '@/lib/constants';
 export const metadata: Metadata = {
   title: 'Contact us',
   description:
-    'Call or text Property Companion, 7am to 9pm, seven days a week. Serving Sault Ste. Marie and St. Joseph Island, Ontario.',
+    'Call or text Property Companion, 7am to 9pm, seven days a week. Serving Sault Ste. Marie, St. Joseph Island and Highway 17 East in between, Ontario.',
   alternates: { canonical: '/contact' },
 };
 
@@ -44,7 +44,7 @@ export default function ContactPage() {
         <section className="mt-10">
           <h2 className="text-2xl">Where we work</h2>
           <p className="mt-2">
-            {BUSINESS.legalArea}. Full memberships in the Soo; Cottage Watch on St. Joseph Island. If you’re a little
+            {BUSINESS.legalArea}. Homes and cottages in the Soo, on St. Joseph Island, and along Highway 17 in between (Echo Bay, Laird, Desbarats), for Property Watch and lawn care. If you’re a little
             outside those lines, call anyway — if you’re near the route we can usually make it work.
           </p>
         </section>

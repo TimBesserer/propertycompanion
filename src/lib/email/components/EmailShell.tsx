@@ -1,6 +1,6 @@
 import { Body, Container, Head, Hr, Html, Preview, Section, Text } from '@react-email/components';
 import type { ReactNode } from 'react';
-import { BUSINESS } from '@/lib/constants';
+import { BUSINESS, COPY } from '@/lib/constants';
 
 /**
  * Brand shell for every email we send. Big type, warm background, the phone
@@ -28,7 +28,7 @@ export function EmailShell({ preview, children }: { preview: string; children: R
             <Text style={footerSmall}>
               {BUSINESS.name} · {BUSINESS.legalArea}
               <br />
-              Insured · Police-checked · Billed monthly, never a season ahead
+              {COPY.trustStrip}
             </Text>
           </Section>
         </Container>

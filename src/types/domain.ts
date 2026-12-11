@@ -44,5 +44,5 @@ export type DispatchEvent = Tables<'dispatch_events'>;
 
 export const AREA_LABELS: Record<Area, string> = {
   soo: 'Sault Ste. Marie',
-  st_joseph: 'St. Joseph Island',
+  st_joseph: 'St. Joseph Island / Hwy 17 East',
 };

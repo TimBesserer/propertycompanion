@@ -45,7 +45,7 @@ export default async function OpengraphImage() {
         </div>
 
         <div style={{ fontSize: 44, lineHeight: 1.25, marginTop: 56, maxWidth: 960 }}>
-          Lawn, leaves, eavestroughs and snow. One local team, every season.
+          Empty homes and cottages checked every week. Lawns cut from April.
         </div>
 
         <div style={{ fontSize: 30, marginTop: 28, color: '#f0c48a' }}>{COPY.photoPromise}</div>

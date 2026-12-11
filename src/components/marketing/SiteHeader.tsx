@@ -3,8 +3,8 @@ import { BrandLockup } from '@/components/ui/BrandMark';
 import { PhoneButton } from '@/components/ui/PhoneLink';
 
 const NAV = [
-  { href: '/memberships', label: 'Memberships' },
-  { href: '/cottage-watch', label: 'Cottage Watch' },
+  { href: '/property-watch', label: 'Property Watch' },
+  { href: '/lawn-care', label: 'Lawn Care' },
   { href: '/families', label: 'For Families' },
   { href: '/faq', label: 'FAQ' },
   { href: '/contact', label: 'Contact' },

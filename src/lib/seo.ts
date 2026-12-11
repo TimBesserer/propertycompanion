@@ -2,13 +2,16 @@
  * Structured-data builders (schema.org JSON-LD) for the marketing pages.
  * Everything reads from lib/constants and lib/faq — change a fact once,
  * search engines and LLM crawlers see the same thing the humans do.
+ *
+ * Since 2026-12-11 neither service publishes a price: both are quoted per
+ * property, so the offers carry no price fields.
  */
 
-import { BUSINESS, LAUNCH, TIERS, type Tier } from '@/lib/constants';
-
-/** ISO date the memberships actually begin — the April 2027 cleanup round. */
-const AVAILABILITY_STARTS = '2027-04-01';
+import { BUSINESS, LAUNCH, LAWN, getTier } from '@/lib/constants';
 import type { Faq } from '@/lib/faq';
+
+/** ISO date lawn care begins — the April 2027 cleanup round. */
+const LAWN_STARTS = '2027-04-01';
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
 
@@ -23,6 +26,12 @@ const AREA_SERVED = [
     name: 'St. Joseph Township',
     address: { '@type': 'PostalAddress', addressRegion: 'ON', addressCountry: 'CA' },
   },
+  // The Highway 17 East corridor between the Soo and the island turnoff (2026-12-11).
+  ...['Echo Bay', 'Laird', 'Desbarats'].map((name) => ({
+    '@type': 'Place',
+    name,
+    address: { '@type': 'PostalAddress', addressRegion: 'ON', addressCountry: 'CA' },
+  })),
 ];
 
 const PROVIDER = {
@@ -33,21 +42,29 @@ const PROVIDER = {
   url: SITE_URL,
 };
 
-function tierOffer(tier: Tier) {
+const WATCH = getTier('cottage_watch');
+
+const WATCH_DESCRIPTION =
+  'Scheduled checks of empty homes and cottages in Sault Ste. Marie, on St. Joseph Island and along Highway 17 East in between, every week or every two weeks: heat and thermostat, propane level, doors and windows, and a leak check, with a photo report emailed to the owner and their family after every visit. Quoted per property, billed monthly.';
+
+const LAWN_DESCRIPTION = `Spring cleanup and lawn cuts from ${LAUNCH.serviceStartLabel}, priced per cut and quoted per property, including a pre-arrival cut for cottages before the owners come up for the summer.`;
+
+function watchOffer() {
   return {
     '@type': 'Offer',
-    name: `${tier.name} membership`,
-    description: tier.tagline,
-    priceCurrency: 'CAD',
-    price: (tier.monthlyCents / 100).toFixed(2),
-    availabilityStarts: AVAILABILITY_STARTS,
-    priceSpecification: {
-      '@type': 'UnitPriceSpecification',
-      price: (tier.monthlyCents / 100).toFixed(2),
-      priceCurrency: 'CAD',
-      unitCode: 'MON',
-      valueAddedTaxIncluded: false,
-    },
+    name: WATCH.name,
+    description: WATCH.tagline,
+    itemOffered: { '@type': 'Service', name: WATCH.name, description: WATCH_DESCRIPTION },
+  };
+}
+
+function lawnOffer() {
+  return {
+    '@type': 'Offer',
+    name: LAWN.name,
+    description: LAWN.tagline,
+    availabilityStarts: LAWN_STARTS,
+    itemOffered: { '@type': 'Service', name: LAWN.name, description: LAWN_DESCRIPTION },
   };
 }
 
@@ -57,7 +74,7 @@ export function localBusinessJsonLd() {
     '@context': 'https://schema.org',
     ...PROVIDER,
     alternateName: BUSINESS.tagline,
-    description: `Year-round home care membership: lawn, leaves, eavestroughs and snow clearing at ${LAUNCH.snowTriggerCm} cm with the plow ridge included, plus a photo report after every visit. Memberships open now; service starts ${LAUNCH.serviceStartLabel}.`,
+    description: `Property Watch for empty homes and cottages, with a photo report after every visit, and lawn care from ${LAUNCH.serviceStartLabel}. Sault Ste. Marie, St. Joseph Island and Highway 17 East in between.`,
     priceRange: '$$',
     currenciesAccepted: 'CAD',
     paymentAccepted: 'Credit Card, E-transfer',
@@ -71,57 +88,37 @@ export function localBusinessJsonLd() {
         closes: '21:00',
       },
     ],
-    makesOffer: TIERS.map(tierOffer),
+    makesOffer: [watchOffer(), lawnOffer()],
   };
 }
 
-/** Service + offer catalog — /memberships. */
-export function membershipsJsonLd() {
+/** Service — /property-watch. */
+export function propertyWatchJsonLd() {
   return {
     '@context': 'https://schema.org',
     '@type': 'Service',
-    name: 'Home care membership',
-    serviceType: 'Lawn care, leaf cleanup, eavestrough cleaning and snow removal',
-    description:
-      'One membership, all year round: lawn cut and fed, leaves cleaned up, eavestroughs cleared, snow removed automatically at 5 cm with the plow ridge included, and a photo report after every visit. Billed monthly, never a season ahead.',
-    url: `${SITE_URL}/memberships`,
+    name: WATCH.name,
+    serviceType: 'Property checks for empty homes and cottages',
+    description: WATCH_DESCRIPTION,
+    url: `${SITE_URL}/property-watch`,
     provider: PROVIDER,
     areaServed: AREA_SERVED,
-    hasOfferCatalog: {
-      '@type': 'OfferCatalog',
-      name: 'Memberships',
-      itemListElement: TIERS.map(tierOffer),
-    },
+    offers: watchOffer(),
   };
 }
 
-/** Service — /cottage-watch. Quoted as a range, so the offer carries min/max. */
-export function cottageWatchJsonLd() {
-  const tier = TIERS.find((t) => t.id === 'cottage_watch');
-  if (!tier) throw new Error('cottage_watch tier missing');
+/** Service — /lawn-care. */
+export function lawnCareJsonLd() {
   return {
     '@context': 'https://schema.org',
     '@type': 'Service',
-    name: 'Cottage Watch',
-    serviceType: 'Property checks and cottage watch',
-    description:
-      'Scheduled checks on St. Joseph Island cottages: doors, windows, heat, hydro, sump and leak scan, spring opening and fall closing, after-storm visits, and a photo report after every single visit. Billed monthly.',
-    url: `${SITE_URL}/cottage-watch`,
+    name: LAWN.name,
+    serviceType: 'Spring cleanup and lawn mowing',
+    description: LAWN_DESCRIPTION,
+    url: `${SITE_URL}/lawn-care`,
     provider: PROVIDER,
-    areaServed: AREA_SERVED[1],
-    offers: {
-      '@type': 'Offer',
-      name: 'Cottage Watch membership',
-      priceCurrency: 'CAD',
-      priceSpecification: {
-        '@type': 'UnitPriceSpecification',
-        minPrice: (tier.monthlyCents / 100).toFixed(2),
-        maxPrice: (tier.monthlyMaxCents / 100).toFixed(2),
-        priceCurrency: 'CAD',
-        unitCode: 'MON',
-        valueAddedTaxIncluded: false,
-      },
-    },
+    areaServed: AREA_SERVED,
+    offers: lawnOffer(),
   };
 }
 

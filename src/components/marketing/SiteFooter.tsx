@@ -3,7 +3,7 @@ import { BrandIcon } from '@/components/ui/BrandMark';
 import { PhoneLink } from '@/components/ui/PhoneLink';
 import { BUSINESS, COPY } from '@/lib/constants';
 
-/** Footer carries the NAP (name/area/phone), the trust line and the founding line. */
+/** Footer carries the NAP (name/area/phone), the trust line and the referral line. */
 export function SiteFooter() {
   return (
     <footer className="mt-16 bg-navy text-white">
@@ -36,12 +36,12 @@ export function SiteFooter() {
           <h2 className="font-sans text-[18px] font-bold text-white">Pages</h2>
           <ul className="mt-2 space-y-2 font-sans text-[17px]">
             {[
-              { href: '/memberships', label: 'Memberships & prices' },
-              { href: '/cottage-watch', label: 'Cottage Watch' },
-              { href: '/families', label: 'For families away' },
+              { href: '/property-watch', label: 'Property Watch' },
+              { href: '/lawn-care', label: 'Lawn Care' },
+              { href: '/families', label: 'For families' },
               { href: '/faq', label: 'Questions' },
-              { href: '/reserve', label: 'Reserve a founding spot' },
-              { href: '/portal', label: 'Member sign-in' },
+              { href: '/reserve', label: 'Reserve your spot' },
+              { href: '/portal', label: 'Staff sign in' },
             ].map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="text-white underline-offset-4 hover:underline">
@@ -56,7 +56,7 @@ export function SiteFooter() {
       <div className="border-t border-white/20">
         <div className="container-pc flex flex-col gap-2 py-6 font-sans text-[16px] text-white/90 sm:flex-row sm:items-center sm:justify-between">
           <p>{COPY.trustStrip}</p>
-          <p>{COPY.foundingLine}</p>
+          <p>{COPY.referralLine}</p>
         </div>
       </div>
     </footer>

@@ -4,17 +4,19 @@ Standing context for Claude Code. Read fully before making changes.
 
 ## What this is
 
-Property Companion ("The Mow & Snow Company") is a year-round home care membership in Sault Ste. Marie & St. Joseph Island, Ontario, aimed at seniors aging at home and away-owners (cottages, adult kids in Toronto managing Mom and Dad's house). Spring cleanup and summer mowing as-the-lawn-needs-it, fall fertilizer/leaves/eavestroughs, winter snow clearing auto-dispatched at 5 cm, and **a photo report to the client and their family after every visit**. Billed monthly, never a season ahead.
+Property Companion ("Watched, cut and cared for") is a home and cottage care service in Sault Ste. Marie & St. Joseph Island, Ontario, aimed at seniors aging at home and away-owners (cottages, adult kids in Toronto managing Mom and Dad's house). Property Watch checks on empty homes and cottages, spring cleanup and lawn cuts, and **a photo report to the client and their family after every visit**. Billed monthly by default; prepaying a Property Watch season is optional.
 
-**Positioning decision (Aug 2026): the membership is sold as year-round from day one** — "fall to spring" copy is retired everywhere customer-facing.
+**Repositioning (2026-12-11), supersedes the pricing and positioning paragraphs below where they conflict: the business now sells two things. Property Watch** (scheduled checks of empty homes and cottages in the Soo and on St. Joseph Island, available now, weekly or every two weeks, with a snow path and end-of-driveway clearing as a quoted add-on) **and Lawn Care** (spring cleanup and cuts priced per cut, quoted per property, from April 2027, including a pre-arrival cut for cottages before the owners come up). Storm-clock snow clearing in Sault Ste. Marie (the 5 cm auto-dispatch) is shelved: don't sell it anywhere customer-facing. The monthly Seasons / Seasons+ memberships are off the site. Internally the `cottage_watch` tier id stays; its customer-facing name is Property Watch. Referral credit: $50 off for each referred client who signs.
+
+**Positioning decision (Aug 2026, partly superseded above): the membership is sold as year-round from day one** — "fall to spring" copy is retired everywhere customer-facing.
 
 **Launch rebaseline (2026-08-09): winter 2026-27 is skipped. The business opens with a spring lawn launch — day one is the April 2027 cleanup round, and the launch year runs April 2027 – March 2028.** Reservations are open now and nothing is charged before the first visit. `LAUNCH` in `lib/constants.ts` is the single source: `serviceStartLabel` and `firstVisitLabel` are customer-facing, `seasonLabel` is internal gates copy only and must never appear in marketing. **Anything in this repo still saying "pilot", "September 2026" or "service starts this September" is stale.**
 
 `LAUNCH.foundingCap` (25) is a **pricing cohort, not a route cap** — after the first 25 we keep selling at the regular price. `LAUNCH.routeCapHomes` (32) is the truck's 5-hour storm-window limit and is the only thing that means "we're full". This repo is built to scale into the full business (~350 members by 2030). Build for 32, architect for 350: keep it simple, but don't paint the schema into a corner.
 
-**Pricing (Aug 2026):** founding rate for the first 25 = Seasons **$145/mo**, Seasons+ **$199/mo**, locked for the member's entire first year and kept while the membership stays continuously active. Regular (standard) prices = Seasons **$165/mo**, Seasons+ **$225/mo** (`standardMonthlyCents` in `lib/constants.ts`), from the financial model's full-service pricing. Cottage Watch $95–135 has no founding discount. Marketing shows the saving in dollars, never percent. A planned **Full House tier (~$295/mo)** arrives ~spring 2028 — don't build it early.
+**Pricing (Aug 2026, superseded 2026-12-11 for the site: memberships are off, lawn is per cut and Property Watch is quoted per property; keep these constants for history, don't display them):** founding rate for the first 25 = Seasons **$145/mo**, Seasons+ **$199/mo**, locked for the member's entire first year and kept while the membership stays continuously active. Regular (standard) prices = Seasons **$165/mo**, Seasons+ **$225/mo** (`standardMonthlyCents` in `lib/constants.ts`), from the financial model's full-service pricing. Cottage Watch $95–135 has no founding discount. Marketing shows the saving in dollars, never percent. A planned **Full House tier (~$295/mo)** arrives ~spring 2028 — don't build it early.
 
-Two staff users: Tim (builds/runs the software from Guelph) and the GM (delivers service on the ground in the Soo). Everything admin-facing must work one-handed on a phone in a truck in the snow.
+Staff users: Tim (builds/runs the software from Guelph) plus whoever does the checks on the ground (John, Andy, Noah, and Tim when he's up). Staff sign in with magic links. Everything admin-facing must work one-handed on a phone in a truck in the snow.
 
 ## Stack & commands
 
@@ -38,7 +40,7 @@ stripe listen --forward-to localhost:3000/api/webhooks/stripe
 ```
 src/
   app/
-    (marketing)/          # public: home, memberships, cottage-watch, families, faq, contact, reserve
+    (marketing)/          # public: home, property-watch, lawn-care, families, faq, contact, reserve (/memberships and /cottage-watch redirect)
     (portal)/portal/      # client + family portal (auth required)
     (admin)/admin/        # staff only (role = 'staff')
     api/                  # route handlers: webhooks, forms
@@ -91,11 +93,11 @@ Type: Georgia (serif) for body at **19px base**; Helvetica/Arial (sans) for head
 
 ## Non-negotiables
 
-1. **No prepay, ever.** Monthly billing after the work. No annual plans, no "pay for the season" options, no Stripe prices with `interval != month`. This is the trust wedge; a competitor took prepayments and folded mid-winter.
-2. **Photo reports are the product.** Every visit ends with photos. The portal timeline and the family share are first-class, not afterthoughts.
+1. **No forced prepay.** Monthly billing is the default. Since 2026-12-11 a Property Watch client may *choose* to pay the season up front (or half and half) for about 5% less than monthly; it is always optional, never required, and never the only option shown. No Stripe prices with `interval != month`: a prepaid season is an e-Transfer invoice. The trust wedge still holds; a competitor took forced prepayments and folded mid-winter.
+2. **Photo reports are the product.** Every visit ends with photos. Since 2026-12-11 the report email carries the photos as attachments (resized to ~1600 px on the long edge, 4 to 6 per email) plus the visit checklist, and a short text goes out by SMS. Clients and family never need to sign in; the client portal stays off for winter 2026-27.
 3. **Senior-first accessibility.** WCAG AA minimum. 19px base font, large tap targets, high contrast, no low-contrast grey-on-white. Magic-link auth only — no passwords. The phone number is an escape hatch on every page and every error state.
 4. **Family opt-in privacy.** Photos/visits are visible to a family member only after the client links them. Family never see billing.
-5. **CAD everywhere, plus HST.** Prices in cents in the DB. We charge 13% HST from day one. Displayed prices say "+ HST"; invoices show the HST line. Keep it behind `TAX_ENABLED` (default `true`) as an emergency off-switch, but do not build any tax-free pricing path into the UI.
+5. **CAD everywhere; HST on hold.** Prices in cents in the DB. As of 2026-12-11 Property Companion is not HST-registered: `TAX_ENABLED` is `false`, no price on the site says "+ HST", and quotes and invoices carry no HST line. Keep the switch and the HST code path intact; registration happens before revenue passes $30,000, and then the switch flips back to `true`.
 6. **Cancel anytime** must be real: a cancel path in the portal that flags staff, no dark patterns, no retention hoops.
 7. **Ontario compliance guardrails in copy:** no pesticide/spraying services (needs a licensed exterminator), no regulated trades. Don't add service types that cross that line.
 
@@ -117,5 +119,5 @@ Type: Georgia (serif) for body at **19px base**; Helvetica/Arial (sans) for head
 - Don't add features beyond the current prompt's scope; the launch year is deliberately small.
 - Don't introduce a CMS, i18n, or multi-tenant abstractions. One town, one company, English.
 - Don't make the marketing site depend on auth or client-side JS to render — it must be fast static/SSG.
-- Don't store photos in the public bucket or hotlink them into emails (email gets a login link, not the photo).
+- Don't store photos in a public bucket or hotlink them into emails. Photos reach clients only as email attachments generated server-side from the private bucket.
 - Don't change pricing or tier definitions in code without flagging it — prices are business decisions from the playbook.

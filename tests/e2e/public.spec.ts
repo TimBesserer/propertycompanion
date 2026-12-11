@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
  * it runs in CI on every push and is the suite that catches a broken build.
  */
 
-const PUBLIC_ROUTES = ['/', '/memberships', '/cottage-watch', '/families', '/faq', '/contact', '/reserve'];
+const PUBLIC_ROUTES = ['/', '/property-watch', '/lawn-care', '/families', '/faq', '/contact', '/reserve'];
 
 test.describe('marketing site', () => {
   for (const route of PUBLIC_ROUTES) {
@@ -27,40 +27,36 @@ test.describe('marketing site', () => {
     await expect(phone).toBeInViewport();
   });
 
-  test('home carries the tested hero copy and the trust line', async ({ page }) => {
+  test('home leads with Property Watch, then Lawn Care', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('One local team, every season');
-    // Appears in the trust band and again in the footer — both are intentional.
-    await expect(page.getByText('Billed monthly, never a season ahead').first()).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('We check on the house');
+    // The first h2 on the page is the Lawn Care band, straight under the hero.
+    await expect(page.locator('main h2').first()).toContainText('Lawn Care');
+    await expect(page.getByText('Billed monthly').first()).toBeVisible();
   });
 
-  test('every displayed price carries + HST', async ({ page }) => {
-    for (const route of ['/', '/memberships', '/cottage-watch']) {
+  test('no price for Property Watch or Lawn Care; both are quoted per property', async ({ page }) => {
+    for (const route of ['/', '/property-watch', '/lawn-care']) {
       await page.goto(route);
-      // The struck-through regular price beside the founding rate is the old
-      // price, shown deliberately without the suffix — exclude <s> elements.
-      const body = await page
-        .locator('body')
-        .evaluate((el) => {
-          el.querySelectorAll('s').forEach((s) => s.remove());
-          return (el.innerText ?? '').replace(/\s+/g, ' ');
-        });
-      const prices = body.match(/\$\d[\d,.]*(?:–\$\d[\d,.]*)?\/month/g) ?? [];
-      expect(prices.length, `${route} should show at least one monthly price`).toBeGreaterThan(0);
-      for (const price of prices) {
-        const index = body.indexOf(price);
-        expect(body.slice(index, index + price.length + 8), `"${price}" on ${route}`).toContain('+ HST');
-      }
+      const body = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
+      expect(body, route).toMatch(/quoted per property/i);
+      expect(body, route).not.toContain('+ HST');
+      expect(body, route).not.toMatch(/\/month/);
+      // The only dollar figure on these pages is the referral credit.
+      const dollars = body.replace(/\$50 off/g, '').match(/\$\d/g) ?? [];
+      expect(dollars, `${route} shows a price`).toEqual([]);
     }
   });
 
-  test('no prepay is offered anywhere', async ({ page }) => {
+  test('paying up front is only ever offered beside monthly, and never required', async ({ page }) => {
     for (const route of PUBLIC_ROUTES) {
       await page.goto(route);
       const body = (await page.locator('body').innerText()).toLowerCase();
-      expect(body).not.toContain('pay for the season');
       expect(body).not.toContain('annual plan');
-      expect(body).not.toContain('season upfront');
+      if (body.includes('up front')) {
+        expect(body, route).toContain('billed monthly');
+        expect(body, route).toContain('never required');
+      }
     }
   });
 
@@ -82,9 +78,20 @@ test.describe('marketing site', () => {
     await expect(first).toHaveAttribute('open', '');
   });
 
-  test('reserve preselects the tier from the query string', async ({ page }) => {
-    await page.goto('/reserve?tier=seasons_plus');
-    await expect(page.locator('#service_interest')).toHaveValue('seasons_plus');
+  test('reserve preselects the service from the query string', async ({ page }) => {
+    await page.goto('/reserve?tier=lawn_care');
+    await expect(page.locator('#service_interest')).toHaveValue('lawn_care');
+    // Old links carry the retired tier ids and still land somewhere sensible.
+    await page.goto('/reserve?tier=cottage_watch');
+    await expect(page.locator('#service_interest')).toHaveValue('property_watch');
+  });
+
+  test('reserve offers exactly the four current choices', async ({ page }) => {
+    await page.goto('/reserve');
+    const values = await page.locator('#service_interest option').evaluateAll((els) =>
+      els.map((el) => (el as HTMLOptionElement).value),
+    );
+    expect(values).toEqual(['property_watch', 'lawn_care', 'both', 'not_sure']);
   });
 
   test('the reserve form refuses a bad phone number', async ({ page }) => {
@@ -98,14 +105,29 @@ test.describe('marketing site', () => {
     await expect(page.getByRole('alert').first()).toBeVisible();
   });
 
-  test('choosing "for my parents" reveals the second address block', async ({ page }) => {
+  test('ticking "my parents\' place" reveals the second address block', async ({ page }) => {
     await page.goto('/reserve', { waitUntil: 'networkidle' });
-    await page.selectOption('#service_interest', 'parents');
+    await expect(page.locator('#parents_address')).toHaveCount(0);
+    await page.check('#for_parents');
+    await expect(page.locator('#parents_address')).toBeVisible();
+    // The families page links here with it already ticked.
+    await page.goto('/reserve?tier=parents');
     await expect(page.locator('#parents_address')).toBeVisible();
   });
 });
 
 test.describe('routing and errors', () => {
+  test('the old service pages redirect permanently', async ({ request }) => {
+    for (const [from, to] of [
+      ['/cottage-watch', '/property-watch'],
+      ['/memberships', '/lawn-care'],
+    ]) {
+      const response = await request.get(from, { maxRedirects: 0 });
+      expect(response.status(), from).toBe(308);
+      expect(response.headers()['location'], from).toBe(to);
+    }
+  });
+
   test('a signed-out visitor is sent to login from the portal', async ({ page }) => {
     await page.goto('/portal');
     await expect(page).toHaveURL(/\/login/);
@@ -146,7 +168,9 @@ test.describe('SEO and ops', () => {
 
   test('sitemap lists the public pages only', async ({ request }) => {
     const body = await (await request.get('/sitemap.xml')).text();
-    expect(body).toContain('/memberships');
+    expect(body).toContain('/property-watch');
+    expect(body).toContain('/lawn-care');
+    expect(body).not.toContain('/memberships');
     expect(body).not.toContain('/admin');
   });
 

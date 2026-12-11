@@ -2,13 +2,19 @@
  * Single source of truth for business facts, pricing and copy fragments.
  * Marketing pages, the portal, Stripe setup and seed data all read from here —
  * change a price once, it changes everywhere.
+ *
+ * Repositioned 2026-12-11 (prompt 13): the site sells Property Watch (the
+ * `cottage_watch` tier, available now) and Lawn Care (per cut, from April 2027).
+ * Neither shows a price on the site — both are quoted per property. The Seasons
+ * and Seasons+ tiers, their founding rates and the size bands stay here for
+ * history, Stripe setup and seed data; nothing under (marketing) renders them.
  */
 
 export const BUSINESS = {
   name: 'Property Companion',
-  tagline: 'The Mow & Snow Company',
-  legalArea: 'Sault Ste. Marie & St. Joseph Island, Ontario',
-  serviceAreas: ['Sault Ste. Marie', 'St. Joseph Island'],
+  tagline: 'Watched, cut and cared for',
+  legalArea: 'Sault Ste. Marie, St. Joseph Island and Highway 17 East, Ontario',
+  serviceAreas: ['Sault Ste. Marie', 'St. Joseph Island', 'Echo Bay', 'Laird', 'Desbarats'],
   phone: '(249) 493-4131',
   phoneHref: 'tel:+12494934131',
   hours: '7am–9pm, seven days',
@@ -75,7 +81,7 @@ export type Tier = {
    * spring first, because April 2027 is day one.
    */
   features: string[];
-  /** Longer inclusion list for /memberships. */
+  /** Longer inclusion list (Property Watch page, llms.txt). */
   detail: string[];
   highlight?: boolean;
   badge?: string;
@@ -138,31 +144,33 @@ export const TIERS: readonly Tier[] = [
     ],
   },
   {
+    // Internal id stays `cottage_watch` (memberships rows, Stripe metadata,
+    // seed data). Customer-facing name since 2026-12-11: Property Watch.
+    // The cents above are history and Stripe setup only. The site shows
+    // `priceNote`, never a number.
     id: 'cottage_watch',
-    name: 'Cottage Watch',
+    name: 'Property Watch',
     monthlyCents: 9500,
     monthlyMaxCents: 13500,
     standardMonthlyCents: 9500,
     propertyType: 'cottage',
-    tagline: 'For your camp on St. Joe’s',
-    priceNote: '1 or 2 visits per month',
-    ctaLabel: 'Watch my cottage',
+    tagline: 'For empty homes and cottages, in the Soo and on St. Joe’s',
+    priceNote: 'Quoted per property',
+    ctaLabel: 'Watch my place',
     features: [
-      'Walk-around and interior check: doors, windows, heat, hydro, sump',
-      'Spring opening and fall closing, leak and ice-dam scan, after-storm visits',
-      'Photo report to your phone after every single visit',
-      'Grass cutting and arrival-day driveway clearing available as add-ons',
+      'A check every week or every two weeks, on a schedule you pick',
+      'A walk around the outside, then inside: heat, propane, doors, windows, leaks',
+      'A photo report emailed to you and your family after every visit. No sign-in, no app.',
+      'A cleared path to the door and the propane tank, and the end of the driveway, as a quoted add-on',
     ],
     detail: [
-      'One or two scheduled visits a month, depending on the plan you pick.',
-      'Outside: doors, windows, roofline, trees, and anything the last storm moved.',
-      'Inside: heat holding, hydro on, sump working, and a proper look for leaks.',
-      'Spring opening — water back on, lines checked, and the place ready for the season.',
-      'Fall closing — water off and drained, and the place buttoned up for winter.',
-      'An extra visit after a serious storm, at no charge.',
-      'A photo report to your phone after every single visit. This is the whole product.',
-      'Grass through the summer available as an add-on, quoted per property, so the place never looks empty.',
-      'Winter driveway clearing for your arrival: tell us when you’re coming up and it’s clear when you get there. Quoted per property — on the island we clear for your visits, not on the storm clock.',
+      'Homes and cottages in Sault Ste. Marie, on St. Joseph Island, and along Highway 17 in between (Echo Bay, Laird, Desbarats), checked every week or every two weeks.',
+      'Outside: a walk all the way around. Doors, windows, the roofline, and anything the wind moved.',
+      'Inside: the heat running and the thermostat reading photographed, the propane level, doors and windows locked, and a proper look for leaks.',
+      'If something is wrong, we call you first. Then, if you want us to, the heating or propane company you choose.',
+      'A photo report emailed to you, and to anyone in the family you name, after every single visit. Nobody has to sign in to anything.',
+      'A short text when we’ve been, so you know the report is waiting.',
+      'Add-on: a blown path to the door and the propane tank, and the end of the driveway cleared. Quoted per property.',
     ],
   },
 ] as const;
@@ -172,6 +180,51 @@ export function getTier(id: TierId): Tier {
   if (!tier) throw new Error(`Unknown tier: ${id}`);
   return tier;
 }
+
+/**
+ * When each service starts, in the words the reserve form and the pages use.
+ * Property Watch is available now; Lawn Care opens with the April 2027 round.
+ */
+export const SERVICE_STARTS = {
+  propertyWatch: 'Starts this week',
+  lawnCare: `Starts ${LAUNCH.serviceStartLabel}`,
+} as const;
+
+/**
+ * Lawn Care, from April 2027: spring cleanup and cuts, priced per cut and
+ * quoted per property after a look. No tier, no monthly price, no number on
+ * the site, because cottage lawns vary too much.
+ */
+export const LAWN = {
+  name: 'Lawn Care',
+  tagline: 'Spring cleanup and cuts, priced per cut',
+  priceNote: 'Quoted per property, per cut',
+  ctaLabel: 'Reserve for April',
+  summary:
+    'Spring cleanup and lawn cuts, from April 2027. You pay per cut, and we quote your price after we’ve had a look at the place.',
+  cleanup: {
+    title: 'Spring cleanup',
+    body: 'In April we take the winter off the lawn: sand, branches, leaves and whatever the snowbanks left behind, raked up and hauled away.',
+  },
+  cuts: {
+    title: 'Cuts, priced per cut',
+    body: 'We cut as the lawn needs it: weekly when it’s growing hard in June, less in a dry spell. Trimmed and blown clean. One price per cut, so you only pay for the cuts we do.',
+  },
+  preArrival: {
+    title: 'The pre-arrival cut',
+    body: 'Coming up to the cottage for the summer? We do a cut or two before you arrive, so the place looks lived in and your first weekend doesn’t start with a mower. Tell us when you’re coming and we work back from that.',
+  },
+  quote: {
+    title: 'How the quote works',
+    body: 'Lawns up here vary a lot: a flat city lot, a hill down to the water, a field with rocks in it. So we look first, from the satellite photo and then a drive-by, and give you one price per cut and one for the spring cleanup before you agree to anything. The quote is free.',
+  },
+  includes: [
+    'Spring cleanup in April: winter debris off the lawn and beds, hauled away',
+    'Cuts as the lawn needs them, trimmed and blown clean',
+    'A pre-arrival cut or two before cottage owners come up for the summer',
+    'A photo emailed to you after every visit',
+  ],
+} as const;
 
 /** True when the tier has a founding rate below the regular price. */
 export function hasFoundingRate(tier: Tier): boolean {
@@ -192,7 +245,7 @@ export type SizeBandId = 'standard' | 'large' | 'estate';
 export type SizeBand = {
   id: SizeBandId;
   label: string;
-  /** Plain-language definition. Public — shown on /memberships and under the picker in admin. */
+  /** Plain-language definition, shown under the picker in admin. Off the public site since 2026-12-11. */
   definition: string;
   /** Flat monthly adder in cents, on top of the tier base. Identical for Seasons and Seasons+. */
   adderCents: number;
@@ -265,7 +318,7 @@ export const ADD_ONS = {
   },
 } as const;
 
-/** Things we deliberately do not sell. Copy on /memberships depends on this list. */
+/** Things we deliberately do not sell. /lawn-care and llms.txt render this list. */
 export const NEVER_OFFERED = [
   {
     what: 'Pesticide or weed spraying',
@@ -280,29 +333,30 @@ export const TRUST_PILLARS = [
   { title: 'Police-checked', body: 'The same two faces every visit. You’ll know who’s in your driveway.' },
   { title: 'Insured and bonded', body: 'We’ll show you the certificate before you sign anything.' },
   {
-    title: 'Billed monthly, never a season ahead',
-    body: 'You pay after the work, one month at a time. Cancel any time.',
+    title: 'Billed monthly',
+    body: 'You pay after the work, one month at a time. Paying the season up front is there if you want it, never required. Cancel any time.',
   },
   { title: 'A local family', body: 'We live here. Our own cottage is on St. Joseph Island.' },
 ] as const;
 
 export const COPY = {
-  heroHeadline: 'Your lawn. Your leaves. Your eavestroughs. Your driveway. One local team, every season.',
-  photoPromise: 'A photo to your phone after every visit.',
+  heroHeadline: 'Away this winter? We check on the house and send you the photos.',
+  heroSub:
+    'Property Watch for empty homes and cottages in Sault Ste. Marie and on St. Joseph Island. Every week or every two weeks we walk around the place, go inside, check the heat, the propane, the doors and the windows, and email you the photos.',
+  photoPromise: 'Photos by email after every visit.',
   weJustCome: 'We just come.',
-  familyLine: 'It’s the text that replaces the worry.',
-  monthlyLine: 'Billed monthly, never a season ahead.',
-  ridgeLine: 'The ridge the city plow leaves: included, every time.',
+  familyLine: 'It’s the email that replaces the worry.',
+  monthlyLine: 'Billed monthly. Nobody has to pay a season ahead.',
+  /** Both services carry this instead of a price. Render it, never retype it. */
+  quotedLine: 'Quoted per property',
+  /** How Property Watch is paid for. Words only: no percent, no number. */
+  paymentLine:
+    'Billed monthly, after the work. If you’d rather pay the season up front, or half now and half later, it costs a little less. That’s your choice, and never required.',
+  referralLine: '$50 off for each neighbour you refer who signs.',
   waitlistLine: 'The route is full for this season; you’re first on the list when the next spot opens.',
-  foundingLine: `Founding rate · first ${LAUNCH.foundingCap} memberships · service starts ${LAUNCH.serviceStartLabel}`,
   /** The one-line answer to "when do you actually start?". Render it, never retype it. */
-  serviceStartLine: `Reserve now, nothing charged today — we start with ${LAUNCH.firstVisitLabel}.`,
-  /** Under the struck-through regular price on the tier cards. */
-  foundingRateLine: 'Founding rate, locked for your entire first year.',
-  trustStrip: 'Insured · Police-checked · Billed monthly, never a season ahead',
-  /** The one and only size-band footnote. Render it, never retype it. */
-  sizeBandFootnote:
-    'Prices are for a standard city lot — a one- or two-car driveway and a typical lawn. Larger properties add a flat $25–50 a month; we confirm your exact price with a free quote before you join, and it never changes mid-season.',
+  serviceStartLine: `Reserve now, nothing charged today. Property Watch can start this week; lawn care starts with ${LAUNCH.firstVisitLabel}.`,
+  trustStrip: 'Insured · Police-checked · Billed monthly · Cancel anytime',
 } as const;
 
 /** Plain-language help text shown beside the phone number on error states. */

@@ -7,7 +7,7 @@ import { Input, Select, Textarea } from '@/components/ui/Input';
 import { Label, FieldError } from '@/components/ui/Label';
 import { PhoneLink } from '@/components/ui/PhoneLink';
 import { submitReservation, type LeadFormState } from '@/lib/actions/leads';
-import { AREA_OPTIONS, SERVICE_OPTIONS, type ServiceValue } from '@/lib/schemas/lead-options';
+import { AREA_OPTIONS, SERVICE_OPTIONS, type CurrentServiceValue } from '@/lib/schemas/lead-options';
 import { BUSINESS } from '@/lib/constants';
 
 function SubmitButton({ label }: { label: string }) {
@@ -21,13 +21,17 @@ function SubmitButton({ label }: { label: string }) {
 
 export function ReserveForm({
   defaultService,
+  forParents = false,
   waitlist,
 }: {
-  defaultService: ServiceValue;
+  defaultService: CurrentServiceValue;
+  /** Tick the "it's my parents' place" box on arrival (links from /families). */
+  forParents?: boolean;
   waitlist: boolean;
 }) {
   const [state, formAction] = useActionState<LeadFormState, FormData>(submitReservation, { ok: false });
   const [service, setService] = useState<string>(defaultService);
+  const [parents, setParents] = useState<boolean>(forParents);
 
   if (state.ok) {
     return (
@@ -35,7 +39,7 @@ export function ReserveForm({
         <h2 className="text-3xl">You’re on the list.</h2>
         <p className="mt-4 text-lg">
           {waitlist
-            ? 'You’re first on the spring list. We’ll call you before we open the next round of memberships.'
+            ? 'You’re first on the list. We’ll call you as soon as a spot opens.'
             : 'We’ll call you within a day — usually within the hour.'}
         </p>
         <h3 className="mt-7 font-sans text-xl">What happens next</h3>
@@ -50,13 +54,13 @@ export function ReserveForm({
             <span aria-hidden="true" className="absolute left-0 font-sans font-bold text-amber">
               2
             </span>
-            We call you and confirm your price. Nothing is charged today, and nothing is charged ahead.
+            We call you with your price and agree a schedule. Nothing is charged today.
           </li>
           <li className="relative pl-8">
             <span aria-hidden="true" className="absolute left-0 font-sans font-bold text-amber">
               3
             </span>
-            A welcome pack lands on your doorstep with our names, faces and phone number on it.
+            We sort out the keys, and you get our names, faces and phone number, so you know who’s at the house.
           </li>
         </ol>
         <p className="mt-7 text-xl">
@@ -99,7 +103,7 @@ export function ReserveForm({
         </div>
 
         <div>
-          <Label htmlFor="email" hint="Optional — only if you’d like the portal and emailed photo reports.">
+          <Label htmlFor="email" hint="This is where the photo reports go. Leave it blank if you’d rather we just phone.">
             Email address
           </Label>
           <Input id="email" name="email" type="email" inputMode="email" autoComplete="email" className="mt-2" />
@@ -142,7 +146,20 @@ export function ReserveForm({
           <FieldError>{state.fieldErrors?.service_interest}</FieldError>
         </div>
 
-        {service === 'parents' ? (
+        <div>
+          <label htmlFor="for_parents" className="flex min-h-[52px] cursor-pointer items-center gap-4 font-sans text-[18px] font-bold text-navy">
+            <input
+              id="for_parents"
+              type="checkbox"
+              className="h-7 w-7 shrink-0 accent-navy"
+              checked={parents}
+              onChange={(e) => setParents(e.target.checked)}
+            />
+            It’s my parents’ place, not mine
+          </label>
+        </div>
+
+        {parents ? (
           <div className="rounded-card bg-amber-lt p-5">
             <p className="font-sans font-bold text-navy">About your parents’ place</p>
             <div className="mt-4">
@@ -166,7 +183,7 @@ export function ReserveForm({
         </div>
 
         <div>
-          <Label htmlFor="notes" hint="Steep driveway, a dog, a gate that sticks — anything we should know.">
+          <Label htmlFor="notes" hint="When you’re away, a lockbox, a gate that sticks — anything we should know.">
             Anything else?
           </Label>
           <Textarea id="notes" name="notes" className="mt-2" />

@@ -1,23 +1,21 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { ButtonLink } from '@/components/ui/Button';
-import { TierCards } from '@/components/marketing/TierCards';
 import { FaqList } from '@/components/marketing/FaqList';
 import { JsonLd } from '@/components/marketing/JsonLd';
 import { HOME_FAQS } from '@/lib/faq';
 import { localBusinessJsonLd } from '@/lib/seo';
-import { BUSINESS, COPY, LAUNCH, TRUST_PILLARS } from '@/lib/constants';
-import { formatCentsShort } from '@/lib/money';
-import { ADD_ONS } from '@/lib/constants';
+import { BUSINESS, COPY, LAWN, SERVICE_STARTS, TRUST_PILLARS, getTier } from '@/lib/constants';
 
 export const metadata: Metadata = {
   title: `${BUSINESS.name} · ${BUSINESS.tagline} · Sault Ste. Marie & St. Joseph Island`,
   description:
-    'Lawn cut and fed, leaves cleaned up, eavestroughs cleared, snow removed at 5 cm with the ridge included, and a photo when it’s done. One home care membership, every season of the year, for Sault Ste. Marie and St. Joseph Island. Founding memberships open now, service starts April 2027. Billed monthly, never a season ahead.',
+    'Property Watch for empty homes and cottages in Sault Ste. Marie and on St. Joseph Island: a check every week or every two weeks, inside and out, with the photos emailed to you and your family. Lawn care from April 2027, priced per cut. Quoted per property, billed monthly.',
   alternates: { canonical: '/' },
   openGraph: {
     title: `${BUSINESS.name} · ${BUSINESS.tagline}`,
     description:
-      'One home care membership, all year round, starting April 2027. Snow at 5 cm with the ridge included, and a photo to your phone after every visit. Billed monthly, never a season ahead.',
+      'Away this winter? We check on the house every week or every two weeks and email you the photos. Lawn care from April 2027. Sault Ste. Marie and St. Joseph Island.',
     type: 'website',
     locale: 'en_CA',
   },
@@ -26,73 +24,81 @@ export const metadata: Metadata = {
 const STEPS = [
   {
     n: 1,
-    title: 'Join in one call',
-    body: 'Call, text, or use the form. We confirm your price from a quick look at your property, and you’re on the route. Nothing is charged when you reserve — the first bill comes at the end of the first month we work. No contract to sign, no season to prepay.',
+    title: 'One call to set it up',
+    body: 'Call, text, or use the form. We take a look at the place, agree how often to come, and sort out the keys. We quote your price before you agree to anything, and nothing is charged today.',
   },
   {
     n: 2,
     title: 'We just come',
-    body: 'It starts with the April cleanup, then cuts when the lawn needs them, fertilizer, leaves, eavestroughs — all on a rhythm you never have to think about. Come winter we arrive automatically at 5 cm, driveway and plow ridge, every storm. You never phone around for anything again.',
+    body: 'Every week or every two weeks, on the schedule you picked. We walk around the outside, then go in: heat running, thermostat reading, propane level, doors, windows, and a proper look for leaks.',
   },
   {
     n: 3,
-    title: 'Photo when it’s done',
-    body: 'Every visit ends with a photo to your phone, and if you like, to your son or daughter’s phone too, wherever they live. Everyone sleeps better.',
+    title: 'The photos come to you',
+    body: 'After every visit the photo report lands in your email, and in your son’s or daughter’s too if you like, wherever they live. No sign-in, no app. If something’s wrong, we phone you first.',
   },
 ];
 
 export default function HomePage() {
+  const watch = getTier('cottage_watch');
+
   return (
     <>
       <JsonLd data={localBusinessJsonLd()} />
 
-      {/* Hero */}
+      {/* Hero: Property Watch */}
       <section className="bg-gradient-to-b from-navy to-navy-dark py-14 text-center text-white sm:py-16">
         <div className="container-pc">
-          <h1 className="mx-auto max-w-4xl text-4xl text-white">{COPY.heroHeadline}</h1>
-          <p className="mx-auto mt-5 max-w-3xl text-xl text-white/95">
-            It starts with the spring cleanup in April. Grass cut and fed right through the summer. Leaves gone in
-            October. Eavestroughs cleaned after they drop. Then snow cleared automatically at {LAUNCH.snowTriggerCm} cm
-            all winter, ridge included. A photo to your phone after every visit.
-          </p>
-          <p className="mt-4 font-sans text-[17px] text-white/80">
-            Serving Sault Ste. Marie · Cottage checks on St. Joseph Island
+          <p className="font-sans text-[17px] font-bold uppercase tracking-wide text-white/90">{watch.name}</p>
+          <h1 className="mx-auto mt-3 max-w-4xl text-4xl text-white">{COPY.heroHeadline}</h1>
+          <p className="mx-auto mt-5 max-w-3xl text-xl text-white/95">{COPY.heroSub}</p>
+          <p className="mt-4 font-sans text-[17px] text-white/90">
+            {SERVICE_STARTS.propertyWatch} · {COPY.quotedLine} · {COPY.photoPromise}
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <ButtonLink href="/reserve" size="lg">
-              Reserve your founding spot
+            <ButtonLink href="/reserve?tier=property_watch" size="lg">
+              {watch.ctaLabel}
             </ButtonLink>
             <ButtonLink
-              href="/memberships"
+              href="/property-watch"
               size="lg"
               variant="ghost"
               className="border-white/70 text-white hover:bg-white hover:text-navy"
             >
-              See prices
+              What we check
             </ButtonLink>
           </div>
         </div>
       </section>
 
-      {/* Founding banner */}
-      <aside className="border-t-4 border-amber bg-amber-lt py-5 text-center">
-        <div className="container-pc">
-          <p className="mx-auto max-w-4xl">
-            <strong className="font-sans text-navy">
-              Founding memberships are open now. Service starts {LAUNCH.serviceStartLabel}.
-            </strong>{' '}
-            We begin with {LAUNCH.firstVisitLabel} and look after the property from there — lawn all summer, leaves in
-            the fall, snow all winter. Reserve one of the first {LAUNCH.foundingCap} and your founding rate — $20 to $26
-            a month under the regular price — is locked for your entire first year. Nothing is charged today. Billed
-            monthly once we start. Cancel anytime. Nobody ever pays a season ahead.
+      {/* Second band: Lawn Care */}
+      <section className="border-t-4 border-amber bg-amber-lt py-12">
+        <div className="container-pc mx-auto max-w-4xl text-center">
+          <h2 className="text-3xl">
+            {LAWN.name}, from April. Reserve now.
+          </h2>
+          <p className="mx-auto mt-4 max-w-3xl text-lg">
+            {LAWN.summary} For cottages, the one people like best is the <strong>pre-arrival cut</strong>: a cut or two
+            before you come up for the summer, so the place looks lived in when you pull in.
           </p>
+          <p className="mt-3 font-sans text-[17px] font-bold text-navy">
+            {SERVICE_STARTS.lawnCare} · {LAWN.priceNote}
+          </p>
+          <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <ButtonLink href="/reserve?tier=lawn_care" size="lg">
+              {LAWN.ctaLabel}
+            </ButtonLink>
+            <ButtonLink href="/lawn-care" size="lg" variant="ghost">
+              How lawn care works
+            </ButtonLink>
+          </div>
         </div>
-      </aside>
+      </section>
 
       {/* How it works */}
       <section className="py-14">
         <div className="container-pc">
-          <h2 className="text-center text-3xl">How it works</h2>
+          <h2 className="text-center text-3xl">How Property Watch works</h2>
           <ol className="mt-8 grid gap-6 md:grid-cols-3">
             {STEPS.map((step) => (
               <li key={step.n} className="rounded-card border border-line bg-white p-6">
@@ -107,27 +113,25 @@ export default function HomePage() {
               </li>
             ))}
           </ol>
+          <p className="mx-auto mt-8 max-w-3xl text-center">
+            Most insurers expect someone to check an empty house while you’re away. Every visit is dated and
+            photographed, so you have the record if you ever need it.{' '}
+            <Link href="/property-watch" className="font-sans font-bold underline underline-offset-4">
+              Everything a check covers
+            </Link>
+          </p>
         </div>
       </section>
 
-      {/* Memberships */}
+      {/* Paying */}
       <section className="bg-[#f2f5f7] py-14">
-        <div className="container-pc">
-          <h2 className="text-center text-3xl">Pick your membership</h2>
-          <p className="mx-auto mt-3 max-w-3xl text-center text-lg">
-            One team all year, and one predictable number every month.
+        <div className="container-pc mx-auto max-w-3xl text-center">
+          <h2 className="text-3xl">Paying for it</h2>
+          <p className="mt-4 text-lg">
+            Both services are {COPY.quotedLine.toLowerCase()}, after we’ve had a look. {COPY.paymentLine}
           </p>
-          <div className="mt-8">
-            <TierCards />
-          </div>
-          <p className="mx-auto mt-6 max-w-3xl text-center font-sans text-[17px] text-slate">
-            {COPY.sizeBandFootnote}
-          </p>
-          <p className="mx-auto mt-4 max-w-3xl text-center font-sans text-[17px] text-slate">
-            Member add-ons: handyman small jobs ({formatCentsShort(ADD_ONS.handyman.hourlyCents)}/hr + HST, one-hour
-            minimum, grab bars to furnace filters) · junk &amp; downsizing runs (from{' '}
-            {formatCentsShort(ADD_ONS.junk.loads[0].cents)} + HST a load, disposal included) · Christmas lights ·
-            eavestrough guards. Fertilizer and seed only; no pesticide spraying.
+          <p className="mt-4 text-lg">
+            <strong>{COPY.referralLine}</strong>
           </p>
         </div>
       </section>
@@ -150,18 +154,17 @@ export default function HomePage() {
       {/* Family */}
       <section className="bg-amber-lt py-14">
         <div className="container-pc mx-auto max-w-3xl text-center">
-          <h2 className="text-3xl">Live away? This one’s for you.</h2>
+          <h2 className="text-3xl">Mom and Dad down south for the winter?</h2>
           <p className="mt-5 text-lg">
-            If Mom and Dad are in the Soo and you’re in Toronto or Ottawa or out west, you know the winter worry. Join
-            for them, and the photo comes to <strong>your</strong> phone after every storm: driveway clear, walk salted,
-            everything fine.
+            Their house in the Soo is sitting empty until April, and you’re in Toronto or Ottawa or out west. We check
+            it for them, and the photos come to <strong>your</strong> email too: heat on, doors locked, everything fine.
           </p>
           <p className="mt-4 text-lg">
             <strong>{COPY.familyLine}</strong>
           </p>
           <div className="mt-7">
-            <ButtonLink href="/reserve?tier=parents" size="lg">
-              Set it up for my parents
+            <ButtonLink href="/families" size="lg">
+              Watching a parent’s house
             </ButtonLink>
           </div>
         </div>

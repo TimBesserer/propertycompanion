@@ -4,33 +4,33 @@ import { PhoneLink } from '@/components/ui/PhoneLink';
 import { COPY } from '@/lib/constants';
 
 export const metadata: Metadata = {
-  title: 'For families away — set it up for your parents',
+  title: 'For families: we watch Mom and Dad’s house',
   description:
-    'Live in Toronto while your parents are in the Soo? Set up their lawn, leaves and snow clearing, pay from anywhere, and get the photo on your phone after every visit. It’s the text that replaces the worry.',
+    'Parents wintering down south? We check their empty house in Sault Ste. Marie every week or every two weeks, inside and out, and the photo report comes to your email too. Set it up from anywhere, pay from anywhere.',
   alternates: { canonical: '/families' },
   openGraph: {
-    title: 'Set it up for your parents — Property Companion',
+    title: 'We watch Mom and Dad’s house — Property Companion',
     description:
-      'Their driveway cleared at 5 cm, ridge included. Billed to you, service to them, and a photo to your phone after every visit.',
+      'Their house checked while they’re away for the winter: heat, propane, doors, leaks. The photos come to you too, wherever you live.',
   },
 };
 
 const STEPS = [
   {
     title: 'You set it up',
-    body: 'One phone call or one form. You give us the address and the best way to reach your parents; we do the property look and confirm the price with you.',
+    body: 'One phone call or one form, from wherever you are. You give us the address and how to reach your parents; we look at the place, sort out the keys, and quote the price to you.',
   },
   {
-    title: 'They get the service',
-    body: 'Same two faces every visit, police-checked. Your parents don’t have to arrange anything, remember anything or pay anything — most of ours never touch the website at all.',
+    title: 'We check the house',
+    body: 'Every week or every two weeks while they’re away. Same faces every visit, police-checked. Heat, thermostat, propane, doors, windows, and a proper look for leaks.',
   },
   {
-    title: 'You get the proof',
-    body: 'A photo to your phone after every visit, and a timeline in the portal you can scroll back through. Driveway clear. Walk salted. Everything fine.',
+    title: 'Everyone gets the photos',
+    body: 'After every visit the photo report goes by email to your parents and to you, and to a brother or sister too if they want it. Nobody has to sign in to anything.',
   },
   {
-    title: 'You get the bill',
-    body: 'Card or e-transfer, in your name, monthly, after the work. Your parents never see an invoice unless you want them to.',
+    title: 'You get the bill, if you like',
+    body: 'Card or e-Transfer, in your name or theirs, monthly after the work. Whoever isn’t paying never sees an invoice.',
   },
 ];
 
@@ -39,21 +39,22 @@ export default function FamiliesPage() {
     <div className="py-12">
       <div className="container-pc">
         <header className="mx-auto max-w-3xl text-center">
-          <h1 className="text-4xl">Live away? This one’s for you.</h1>
+          <h1 className="text-4xl">Mom and Dad away for the winter?</h1>
           <p className="mt-5 text-lg">
-            It’s ten at night in Toronto, it’s been snowing in the Soo since noon, and you’re wondering whether your
-            mother is going to try the driveway herself in the morning. That’s the part we actually fix.
+            They’re in Florida or Arizona until April. The house in the Soo is sitting empty, the furnace is running on
+            its own, and you’re in Toronto wondering who would even notice if it stopped. We would. We watch Mom and Dad’s
+            house, and you get the photos too.
           </p>
           <p className="mt-5 text-xl font-bold">{COPY.familyLine}</p>
           <div className="mt-8">
             <ButtonLink href="/reserve?tier=parents" size="lg">
-              Set it up for my parents
+              Watch my parents’ house
             </ButtonLink>
           </div>
         </header>
 
         <section className="mt-14">
-          <h2 className="text-3xl">How it works when you’re not here</h2>
+          <h2 className="text-3xl">How it works when nobody’s home</h2>
           <ol className="mt-6 grid gap-5 md:grid-cols-2">
             {STEPS.map((step, i) => (
               <li key={step.title} className="rounded-card border border-line bg-white p-6">
@@ -71,53 +72,47 @@ export default function FamiliesPage() {
         </section>
 
         <section className="mt-14 rounded-card bg-amber-lt p-8">
-          <h2 className="text-3xl">The winter worry, specifically</h2>
+          <h2 className="text-3xl">The empty-house worry, specifically</h2>
           <div className="mt-4 max-w-prose space-y-4">
             <p>
-              The city plow goes by at 6am and leaves a ridge across the end of the driveway that a 78-year-old should
-              not be shovelling. Around here, most companies charge extra for that ridge or put it in a premium tier.
-              Ours is included in every membership, every storm.
+              A furnace that quits in January. A pipe that lets go behind a wall. A propane tank that ran lower than
+              anyone thought. In an empty house nobody notices for weeks, and by then it’s an insurance claim.
             </p>
             <p>
-              We come automatically at 5 cm. Nobody has to notice the snow, decide it’s bad enough, find the number and
-              make the call — which is the part that actually fails when someone is 80 and doesn’t want to be a bother.
+              We go in, we look, and if something is wrong we phone your parents and you, then the heating or propane
+              company they’ve chosen. Most insurers expect someone to check on an empty house anyway; this way it’s done
+              properly and it’s on record.
             </p>
-            <p>
-              And then the photo arrives, and you can stop thinking about it.
-            </p>
+            <p>And then the photos arrive, and you can stop thinking about it.</p>
           </div>
         </section>
 
         <section className="mt-14">
-          <h2 className="text-3xl">Sharing it with the rest of the family</h2>
+          <h2 className="text-3xl">Who gets the reports</h2>
           <p className="mt-3 max-w-prose">
-            Your parent is the member, and they decide who else sees the reports. From their portal — or with one phone
-            call to us — they can add you by email. You get your own sign-in, and you see the visits and the photos for
-            their property.
+            Your parents are the client, and they decide who else gets the photo reports. One phone call from them and
+            you’re on the list, by email. A brother in Calgary can be added the same way, and anyone can be taken off
+            again just as easily.
           </p>
           <p className="mt-3 max-w-prose">
-            <strong>You never see their billing, and they never see yours.</strong> If a brother in Calgary wants in too,
-            they can be added the same way. Any of it can be turned off again in one click.
+            <strong>The reports never include billing.</strong> Whoever pays sees the invoices; everyone else just sees
+            the house.
           </p>
         </section>
 
         <section className="mt-14">
           <h2 className="text-3xl">Paying from away</h2>
           <p className="mt-3 max-w-prose">
-            Put the membership in your name and pay by card — it’s the usual arrangement for families out of town. The
-            work happens at their house, the bill comes to you, monthly, after the work is done.
+            Put it in your name and pay by card or e-Transfer. That’s the usual arrangement for families out of town:
+            the checks happen at their house, and the bill comes to you.
           </p>
-          <p className="mt-3 max-w-prose">
-            <strong>{COPY.monthlyLine}</strong> There’s no season to prepay and no contract to sign, which matters
-            around here: a local competitor took a winter’s worth of prepayments and folded in January. You can stop us
-            at the end of any month.
-          </p>
+          <p className="mt-3 max-w-prose">{COPY.paymentLine}</p>
         </section>
 
         <section className="mt-14 rounded-card bg-navy p-8 text-center text-white">
           <h2 className="text-2xl text-white">Talk to us before you set it up</h2>
           <p className="mt-3 text-white/95">
-            Call from wherever you are — we’re on Ontario time, 7am to 9pm. Tell us the address and what you’re worried
+            Call from wherever you are. We’re on Ontario time, 7am to 9pm. Tell us the address and what you’re worried
             about, and we’ll tell you honestly whether we’re the right fit.
           </p>
           <p className="mt-4 text-2xl">
@@ -125,7 +120,7 @@ export default function FamiliesPage() {
           </p>
           <div className="mt-6">
             <ButtonLink href="/reserve?tier=parents" size="lg">
-              Set it up for my parents
+              Watch my parents’ house
             </ButtonLink>
           </div>
         </section>

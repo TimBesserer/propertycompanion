@@ -5,7 +5,7 @@ export function BrandLockup({ className, priority }: { className?: string; prior
   return (
     <Image
       src="/brand/property-companion-horizontal.svg"
-      alt="Property Companion — The Mow & Snow Company"
+      alt="Property Companion"
       width={560}
       height={150}
       priority={priority}

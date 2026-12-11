@@ -8,7 +8,7 @@ import { faqPageJsonLd } from '@/lib/seo';
 export const metadata: Metadata = {
   title: 'Questions people ask',
   description:
-    'When we come, what the ridge means, how billing works, how to cancel, what we don’t do, and what happens if we miss a storm. Plain answers about Property Companion memberships.',
+    'What we check inside, what happens if we find a problem, keys and lockboxes, how often your insurer wants a check, how billing works, what a lawn quote involves, and how to cancel. Plain answers about Property Watch and Lawn Care.',
   alternates: { canonical: '/faq' },
 };
 

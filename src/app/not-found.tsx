@@ -29,8 +29,8 @@ export default function NotFound() {
           <ButtonLink href="/" size="lg">
             Back to the start
           </ButtonLink>
-          <ButtonLink href="/memberships" size="lg" variant="ghost">
-            See the memberships
+          <ButtonLink href="/property-watch" size="lg" variant="ghost">
+            See Property Watch
           </ButtonLink>
         </div>
 

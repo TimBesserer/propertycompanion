@@ -53,6 +53,15 @@ const nextConfig = {
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
+  // Prompt 13 (2026-12-11): Cottage Watch became Property Watch and the
+  // membership page became Lawn Care. Old links, printed flyers and search
+  // results keep working; `permanent` answers 308.
+  async redirects() {
+    return [
+      { source: '/cottage-watch', destination: '/property-watch', permanent: true },
+      { source: '/memberships', destination: '/lawn-care', permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

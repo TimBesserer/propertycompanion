@@ -44,6 +44,19 @@ describe('reserveSchema', () => {
     expect(reserveSchema.safeParse({ ...validReservation, area: 'toronto' }).success).toBe(false);
   });
 
+  it('accepts every choice the reserve form offers today', () => {
+    for (const service_interest of ['property_watch', 'lawn_care', 'both', 'not_sure']) {
+      expect(reserveSchema.safeParse({ ...validReservation, service_interest }).success).toBe(true);
+    }
+  });
+
+  it('still accepts the retired membership values, so older leads parse', () => {
+    for (const service_interest of ['seasons', 'seasons_plus', 'parents', 'cottage_watch']) {
+      expect(reserveSchema.safeParse({ ...validReservation, service_interest }).success).toBe(true);
+    }
+    expect(reserveSchema.safeParse({ ...validReservation, service_interest: 'snow_only' }).success).toBe(false);
+  });
+
   it('rejects a filled honeypot', () => {
     expect(reserveSchema.safeParse({ ...validReservation, company: 'Acme' }).success).toBe(false);
   });
@@ -64,6 +77,11 @@ describe('serviceLabel', () => {
     expect(serviceLabel('seasons_plus')).toBe('Seasons+ membership (my home)');
     expect(serviceLabel('contact')).toBe('Message from the contact page');
     expect(serviceLabel(null)).toBe('Not specified');
+    // Leads stored before 2026-12-11 keep their old values and still read properly in admin.
+    expect(serviceLabel('seasons')).toBe('Seasons membership (my home)');
+    expect(serviceLabel('parents')).toBe('A membership for my parents’ home');
+    expect(serviceLabel('property_watch')).toBe('Property Watch (starts this week)');
+    expect(serviceLabel('lawn_care')).toBe('Lawn Care (starts April 2027)');
   });
 
   it('marks waitlist leads clearly', () => {

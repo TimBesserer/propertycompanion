@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     default: `${BUSINESS.name} — ${BUSINESS.tagline}`,
     template: `%s · ${BUSINESS.name}`,
   },
-  description: `Lawn, leaves, eavestroughs and snow for ${BUSINESS.legalArea}. One membership, billed monthly, with a photo to your phone after every visit.`,
+  description: `Property Watch for empty homes and cottages, and lawn care from April 2027, in ${BUSINESS.legalArea}. Quoted per property, billed monthly, with the photos emailed to you after every visit.`,
   applicationName: BUSINESS.name,
 };
 

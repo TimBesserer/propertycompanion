@@ -26,7 +26,8 @@ const STATUSES: LeadStatus[] = ['new', 'contacted', 'quoted', 'won', 'lost'];
 function guessTier(serviceInterest: string | null): (typeof TIERS)[number]['id'] {
   const raw = (serviceInterest ?? '').replace('waitlist:', '');
   if (raw === 'seasons_plus') return 'seasons_plus';
-  if (raw === 'cottage_watch') return 'cottage_watch';
+  // Property Watch is the `cottage_watch` tier under its customer-facing name.
+  if (raw === 'cottage_watch' || raw === 'property_watch' || raw === 'both') return 'cottage_watch';
   return 'seasons';
 }
 

@@ -1,9 +1,14 @@
 /**
  * Money and tax helpers. Integer cents everywhere; CAD everywhere.
  *
- * Decision (Aug 2026): we charge 13% Ontario HST from day one and price
- * "plus HST" like the rest of the market. TAX_ENABLED is an emergency
- * off-switch only — it defaults to true and no UI offers a tax-free path.
+ * Decision (Aug 2026): we charge 13% Ontario HST and price "plus HST" like
+ * the rest of the market.
+ *
+ * On hold since 2026-12-11: Property Companion is not HST-registered yet, so
+ * TAX_ENABLED=false in every environment — no "+ HST" suffix, no HST line on
+ * quotes or invoices. Registration happens before revenue passes $30,000;
+ * then the env flips back to true. Keep this code path intact. The code
+ * default stays on, so a missing variable errs towards charging tax.
  */
 
 export const HST_RATE = 0.13;

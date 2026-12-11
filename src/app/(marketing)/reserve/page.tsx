@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 import { PhoneLink } from '@/components/ui/PhoneLink';
 import { ReserveForm } from '@/components/marketing/ReserveForm';
-import { COPY, LAUNCH } from '@/lib/constants';
+import { COPY } from '@/lib/constants';
 import { isWaitlistMode } from '@/lib/settings';
-import { SERVICE_OPTIONS, type ServiceValue } from '@/lib/schemas/lead-options';
+import { SERVICE_OPTIONS, type CurrentServiceValue } from '@/lib/schemas/lead-options';
 
 export const metadata: Metadata = {
-  title: 'Reserve a founding spot',
+  title: 'Reserve your spot',
   description:
-    'Reserve one of the 25 founding memberships in Sault Ste. Marie and St. Joseph Island — founding rate locked for your first year, service starts April 2027. Nothing charged today. Billed monthly, never a season ahead.',
+    'Reserve Property Watch for an empty home or cottage in Sault Ste. Marie or on St. Joseph Island (it can start this week), or lawn care from April 2027. Quoted per property, nothing charged today, billed monthly.',
   alternates: { canonical: '/reserve' },
 };
 
@@ -16,9 +16,21 @@ export const metadata: Metadata = {
 // follow it without a deploy, so this page renders per request.
 export const dynamic = 'force-dynamic';
 
-function toService(tier: string | undefined): ServiceValue {
+/**
+ * Old links and printed material still carry the retired tier ids. Map them
+ * onto today's choices rather than dropping people on "not sure".
+ */
+const LEGACY_TIER_PARAM: Record<string, CurrentServiceValue> = {
+  cottage_watch: 'property_watch',
+  parents: 'property_watch',
+  seasons: 'lawn_care',
+  seasons_plus: 'lawn_care',
+};
+
+function toService(tier: string | undefined): CurrentServiceValue {
   const match = SERVICE_OPTIONS.find((o) => o.value === tier);
-  return match?.value ?? 'not_sure';
+  if (match) return match.value;
+  return (tier && LEGACY_TIER_PARAM[tier]) || 'not_sure';
 }
 
 export default async function ReservePage({ searchParams }: { searchParams: Promise<{ tier?: string }> }) {
@@ -28,30 +40,27 @@ export default async function ReservePage({ searchParams }: { searchParams: Prom
   return (
     <div className="py-12">
       <div className="container-pc max-w-3xl">
-        <h1 className="text-4xl">
-          {waitlist ? 'Join the waitlist' : `Reserve one of the ${LAUNCH.foundingCap} founding spots`}
-        </h1>
+        <h1 className="text-4xl">{waitlist ? 'Join the waitlist' : 'Reserve your spot'}</h1>
 
         {waitlist ? (
           <p className="mt-5 text-lg">
-            {COPY.waitlistLine} Leave us your details and you’ll be at the top of the list when we open memberships
-            again — before we advertise anywhere.
+            {COPY.waitlistLine} Leave us your details and you’ll be at the top of the list when a spot opens, before we
+            advertise anywhere.
           </p>
         ) : (
           <>
             <p className="mt-5 text-lg">
-              Tell us where the property is and what you need. We’ll take a quick look at it, confirm your price, and
-              call you back — usually within the hour.
+              Tell us where the property is and what you need. We’ll take a quick look at it, work out a price, and call
+              you back, usually within the hour. Both services are {COPY.quotedLine.toLowerCase()}.
             </p>
             <p className="mt-4 text-lg">
-              <strong>{COPY.serviceStartLine}</strong> Your founding rate is held from the day you reserve and locked
-              for your whole first year. {COPY.monthlyLine}
+              <strong>{COPY.serviceStartLine}</strong> {COPY.monthlyLine}
             </p>
           </>
         )}
 
         <div className="mt-8">
-          <ReserveForm defaultService={toService(tier)} waitlist={waitlist} />
+          <ReserveForm defaultService={toService(tier)} forParents={tier === 'parents'} waitlist={waitlist} />
         </div>
 
         <p className="mt-8 text-center text-slate">
