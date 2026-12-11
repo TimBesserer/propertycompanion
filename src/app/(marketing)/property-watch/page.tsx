@@ -100,7 +100,7 @@ export default function PropertyWatchPage() {
             <p className="mt-3 max-w-prose">
               Anyone can promise to drive by. What you’re actually buying is the proof: after every visit, the photos
               and what we checked come to your email, and to anyone in the family you name. You get a short text too,
-              so you know it’s there. Nobody has to sign in to anything or download an app.
+              so you know it’s there.
             </p>
             <p className="mt-3 max-w-prose">
               Our own cottage is on St. Joe’s. We check it the same way we check yours.
