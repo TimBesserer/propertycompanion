@@ -6,7 +6,7 @@ import AxeBuilder from '@axe-core/playwright';
  * 65+ and reads at 200% zoom. Zero critical or serious violations on every
  * public route, on both a desktop and an iPhone viewport.
  */
-const ROUTES = ['/', '/property-watch', '/lawn-care', '/families', '/faq', '/contact', '/reserve', '/privacy', '/login'];
+const ROUTES = ['/', '/property-watch', '/lawn-care', '/families', '/faq', '/contact', '/reserve', '/privacy', '/login', '/staff', '/staff/code'];
 
 for (const route of ROUTES) {
   test(`${route} has no critical or serious accessibility violations`, async ({ page }) => {

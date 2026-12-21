@@ -133,9 +133,10 @@ test.describe('routing and errors', () => {
     await expect(page).toHaveURL(/\/login/);
   });
 
-  test('a signed-out visitor is sent to login from admin', async ({ page }) => {
+  test('a signed-out visitor is sent to the staff sign-in from admin', async ({ page }) => {
     await page.goto('/admin');
-    await expect(page).toHaveURL(/\/login/);
+    await expect(page).toHaveURL(/\/staff$/);
+    await expect(page.getByLabel('Password')).toBeVisible();
   });
 
   test('the 404 page is on-brand and shows the phone number', async ({ page }) => {

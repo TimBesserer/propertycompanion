@@ -543,6 +543,24 @@ export type Database = {
           },
         ];
       };
+      staff_allowlist: {
+        Row: {
+          email: string;
+          full_name: string | null;
+          created_at: string;
+        };
+        Insert: {
+          email: string;
+          full_name?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          email?: string;
+          full_name?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       settings: {
         Row: {
           key: string;

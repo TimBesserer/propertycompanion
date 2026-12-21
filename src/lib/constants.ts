@@ -360,3 +360,13 @@ export const COPY = {
 
 /** Plain-language help text shown beside the phone number on error states. */
 export const HELP_LINE = `Rather talk to a person? Call or text ${BUSINESS.phone}, ${BUSINESS.hours}.`;
+
+/**
+ * Staff-area switches. Billing is off (2026-12-20): money is tracked in the
+ * spreadsheet until there are enough customers to justify it here. Flip to
+ * true to bring back the Billing tab, the /admin/billing page and the
+ * "Card payments owing" card. The billing code itself is untouched.
+ */
+export const ADMIN_FEATURES = {
+  billing: false,
+} as const;

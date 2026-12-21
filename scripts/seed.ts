@@ -32,10 +32,18 @@ const BUCKET = 'visit-photos';
 
 /** Create (or find) an auth user and force its profile role. */
 async function upsertUser(email: string, fullName: string, phone: string, role: 'staff' | 'client' | 'family') {
+  // The database only allows the staff role for allowlisted addresses.
+  if (role === 'staff') {
+    const { error: listError } = await db
+      .from('staff_allowlist')
+      .upsert({ email: email.trim().toLowerCase(), full_name: fullName }, { onConflict: 'email' });
+    if (listError) throw listError;
+  }
+
   const { data: created, error } = await db.auth.admin.createUser({
     email,
     email_confirm: true,
-    user_metadata: { full_name: fullName, role },
+    user_metadata: { full_name: fullName, role: role === 'staff' ? 'client' : role },
   });
 
   let userId = created?.user?.id;

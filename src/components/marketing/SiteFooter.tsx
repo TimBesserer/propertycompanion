@@ -42,7 +42,7 @@ export function SiteFooter() {
               { href: '/faq', label: 'Questions' },
               { href: '/reserve', label: 'Reserve your spot' },
               { href: '/privacy', label: 'Privacy' },
-              { href: '/portal', label: 'Staff sign in' },
+              { href: '/staff', label: 'Staff sign in' },
             ].map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="text-white underline-offset-4 hover:underline">

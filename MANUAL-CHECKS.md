@@ -60,6 +60,30 @@ output is the truth; fix the code, not the generated file.
 6. Click a used sign-in link a second time → the on-brand "That sign-in link didn't work" page,
    with the phone number.
 
+## 3a. Staff sign-in and the allowlist (2026-12-20, prompts/14-staff-sign-in.md)
+
+One-time setup in the Supabase dashboard:
+
+- Authentication → Email Templates → **Magic Link**: add the code to the body, e.g.
+  `Your Property Companion sign-in code is {{ .Token }}`. Keep the `{{ .ConfirmationURL }}` link;
+  either one works.
+- Authentication → Sign In / Providers → Email: **Confirm email** stays ON.
+- `supabase db push` to apply `20261220000000_staff_allowlist.sql`.
+
+Then check:
+
+1. `/admin` signed out → lands on `/staff` (email and password), not the member page.
+2. `/staff/code`, enter an address NOT on the list → "Check your email" screen, no email arrives.
+3. `/staff/code`, enter an allowlisted address → email arrives with a code. Enter it → `/staff/password`.
+4. Choose a password → lands on `/admin`. No Billing tab; `/admin/billing` bounces to `/admin`.
+5. Sign out, sign in at `/staff` with the email and password → `/admin`.
+6. Wrong password → "That email and password don't match."
+7. Sign in as a client (magic link), open `/admin` → bounced to `/portal`.
+8. SQL editor: `update profiles set role = 'staff' where email = 'margaret.k@example.com';` → must fail
+   with "staff role is limited to the staff allowlist".
+9. SQL editor: delete one address from `staff_allowlist` → that person's `/admin` bounces on the next
+   click. Re-insert it and they get back in with a fresh code.
+
 ## 4. RLS matrix (prompt 02; re-run in full for prompt 10)
 
 Run each as the given user with an anon-key client (`supabase-js` in a scratch script, or the

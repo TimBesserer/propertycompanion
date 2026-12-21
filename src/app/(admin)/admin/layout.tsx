@@ -5,6 +5,7 @@ import { PhoneLink } from '@/components/ui/PhoneLink';
 import { requireStaff } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { signOut } from '@/app/(marketing)/login/actions';
+import { ADMIN_FEATURES } from '@/lib/constants';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   // Staff only, checked server-side. Non-staff land on /portal.
@@ -37,7 +38,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             { href: '/admin/visits', label: 'Visits' },
             { href: '/admin/members', label: 'Members' },
             { href: '/admin/leads', label: 'Leads', badge: newLeads ?? 0 },
-            { href: '/admin/billing', label: 'Billing' },
+            ...(ADMIN_FEATURES.billing ? [{ href: '/admin/billing', label: 'Billing' }] : []),
             { href: '/admin/add-ons', label: 'Add-ons' },
             { href: '/admin/campaigns', label: 'Campaigns' },
           ]}

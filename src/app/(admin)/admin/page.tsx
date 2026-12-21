@@ -8,6 +8,7 @@ import { formatVisitDate, visitLabel } from '@/lib/visit-labels';
 import { resolveCancelRequest } from '@/lib/actions/schedule';
 import { formatCents } from '@/lib/money';
 import { cn } from '@/lib/cn';
+import { ADMIN_FEATURES } from '@/lib/constants';
 
 export const metadata: Metadata = { title: 'Today', robots: { index: false } };
 export const dynamic = 'force-dynamic';
@@ -87,7 +88,7 @@ export default async function AdminHomePage() {
       )}
 
       {/* Needs a person */}
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+      <div className={cn('mt-6 grid gap-4', ADMIN_FEATURES.billing ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
         <Link href="/admin/leads" className="rounded-card border-2 border-line bg-white p-5 hover:border-navy">
           <p className="font-sans text-[16px] uppercase tracking-wide text-slate">New leads</p>
           <p className="mt-1 font-sans text-3xl font-bold text-navy">{newLeads ?? 0}</p>
@@ -98,6 +99,7 @@ export default async function AdminHomePage() {
           <p className="mt-1 font-sans text-3xl font-bold text-navy">{cancelRequests?.length ?? 0}</p>
           <p className="text-slate">A phone call, not an email.</p>
         </div>
+        {ADMIN_FEATURES.billing ? (
         <Link href="/admin/billing" className="rounded-card border-2 border-line bg-white p-5 hover:border-navy">
           <p className="font-sans text-[16px] uppercase tracking-wide text-slate">Card payments owing</p>
           <p className="mt-1 font-sans text-3xl font-bold text-navy">{failedInvoices?.length ?? 0}</p>
@@ -105,6 +107,7 @@ export default async function AdminHomePage() {
             {formatCents((failedInvoices ?? []).reduce((sum, i) => sum + i.total_cents, 0))} outstanding.
           </p>
         </Link>
+        ) : null}
       </div>
 
       {/* Cancel requests in detail — these get a call */}

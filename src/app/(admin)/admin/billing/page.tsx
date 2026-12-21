@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { requireStaff } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { Button } from '@/components/ui/Button';
@@ -8,6 +9,7 @@ import { markInvoicePaid, voidInvoice } from '@/lib/actions/billing';
 import { sendPaymentNudge } from '@/lib/actions/campaigns';
 import { previousPeriodLabel } from '@/lib/billing/period';
 import { formatCents } from '@/lib/money';
+import { ADMIN_FEATURES } from '@/lib/constants';
 import type { InvoiceStatus } from '@/types/domain';
 
 export const metadata: Metadata = { title: 'Billing', robots: { index: false } };
@@ -23,6 +25,7 @@ const STATUS_STYLES: Record<InvoiceStatus, string> = {
 /** The shared scoreboard both partners look at. Money in, money outstanding. */
 export default async function AdminBillingPage() {
   await requireStaff();
+  if (!ADMIN_FEATURES.billing) redirect('/admin');
   const supabase = await createClient();
 
   const [{ data: invoices }, { data: properties }, { data: memberships }] = await Promise.all([

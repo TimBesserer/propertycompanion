@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: '*',
       allow: '/',
       // Member and staff areas are private; the auth routes are noise.
-      disallow: ['/portal', '/admin', '/api/', '/auth/', '/login'],
+      disallow: ['/portal', '/admin', '/api/', '/auth/', '/login', '/staff'],
     },
     sitemap: `${SITE}/sitemap.xml`,
   };

@@ -24,12 +24,13 @@ export async function requireProfile(returnTo = '/portal'): Promise<Profile> {
 }
 
 /**
- * Admin guard. Checked server-side on every admin page and action — the
+ * Admin guard. Staff sign in at /staff (email + password; see lib/staff.ts
+ * for how the role is granted). Checked server-side on every admin page and action — the
  * middleware is a convenience, not the security boundary.
  */
 export async function requireStaff(): Promise<Profile> {
   const profile = await getProfile();
-  if (!profile) redirect('/login?next=%2Fadmin');
+  if (!profile) redirect('/staff');
   if (profile.role !== 'staff') redirect('/portal');
   return profile;
 }

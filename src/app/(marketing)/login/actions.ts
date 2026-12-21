@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { safeNextPath } from '@/lib/safe-redirect';
+import { findStaffListing, prepareStaffAccount } from '@/lib/staff';
 
 const schema = z.object({
   email: z.string().trim().min(1, 'Please enter your email address.').email('That doesn’t look like an email address.'),
@@ -30,6 +31,11 @@ export async function sendMagicLink(formData: FormData) {
     const message = parsed.error.issues[0]?.message ?? 'Please check your email address.';
     redirect(`/login?error=${encodeURIComponent(message)}&next=${encodeURIComponent(next)}`);
   }
+
+  // A staff address can sign in from here too; the callback promotes it, so
+  // the account gets the same preparation the staff page gives it.
+  const staffListing = await findStaffListing(parsed.data.email);
+  if (staffListing) await prepareStaffAccount(staffListing);
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithOtp({

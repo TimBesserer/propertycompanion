@@ -38,6 +38,10 @@ export async function middleware(request: NextRequest) {
   const isProtected = path.startsWith('/portal') || path.startsWith('/admin');
 
   if (isProtected && !user) {
+    // Staff have their own door; members keep the magic-link page.
+    if (path.startsWith('/admin')) {
+      return NextResponse.redirect(new URL('/staff', request.url));
+    }
     const loginUrl = new URL('/login', request.url);
     loginUrl.searchParams.set('next', path);
     return NextResponse.redirect(loginUrl);
