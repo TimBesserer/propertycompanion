@@ -65,6 +65,7 @@ export type Database = {
           driveway_notes: string | null;
           lawn_notes: string | null;
           access_notes: string | null;
+          service_notes: string | null;
           route_order: number | null;
           created_at: string;
           updated_at: string;
@@ -80,6 +81,7 @@ export type Database = {
           driveway_notes?: string | null;
           lawn_notes?: string | null;
           access_notes?: string | null;
+          service_notes?: string | null;
           route_order?: number | null;
           created_at?: string;
           updated_at?: string;
@@ -95,6 +97,7 @@ export type Database = {
           driveway_notes?: string | null;
           lawn_notes?: string | null;
           access_notes?: string | null;
+          service_notes?: string | null;
           route_order?: number | null;
           created_at?: string;
           updated_at?: string;

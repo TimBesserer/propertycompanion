@@ -42,7 +42,7 @@ export default async function AdminHomePage() {
     supabase.from('cancel_requests').select('*').eq('status', 'open').order('created_at', { ascending: false }),
     supabase.from('invoices').select('*').eq('status', 'sent').eq('method', 'card'),
     supabase.from('properties').select('id, address, route_order'),
-    getLaunchGates(),
+    ADMIN_FEATURES.launchGates ? getLaunchGates() : Promise.resolve([]),
   ]);
 
   const addressById = new Map((properties ?? []).map((p) => [p.id, p.address]));
@@ -61,8 +61,17 @@ export default async function AdminHomePage() {
         Morning{profile.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}.
       </h1>
 
+      <div className="mt-6 flex flex-wrap gap-3">
+        <ButtonLink href="/admin/visits" size="lg">
+          Add a visit
+        </ButtonLink>
+        <ButtonLink href="/admin/members" size="lg" variant="ghost">
+          Add a client
+        </ButtonLink>
+      </div>
+
       {/* The storm, if there is one */}
-      {event ? (
+      {!ADMIN_FEATURES.dispatch ? null : event ? (
         <section className="mt-6 rounded-card border-4 border-amber bg-white p-6">
           <h2 className="text-2xl">Storm route in progress</h2>
           <p className="mt-1 text-lg">{event.trigger_note ?? 'Snow route'}</p>
@@ -95,10 +104,17 @@ export default async function AdminHomePage() {
           <p className="text-slate">Call them back today.</p>
         </Link>
         <div className="rounded-card border-2 border-line bg-white p-5">
+          <p className="font-sans text-[16px] uppercase tracking-wide text-slate">Clients</p>
+          <p className="mt-1 font-sans text-3xl font-bold text-navy">{(properties ?? []).length}</p>
+          <p className="text-slate">Properties on the books.</p>
+        </div>
+        {(cancelRequests?.length ?? 0) === 0 ? null : (
+        <div className="rounded-card border-2 border-line bg-white p-5">
           <p className="font-sans text-[16px] uppercase tracking-wide text-slate">Cancel requests</p>
           <p className="mt-1 font-sans text-3xl font-bold text-navy">{cancelRequests?.length ?? 0}</p>
           <p className="text-slate">A phone call, not an email.</p>
         </div>
+        )}
         {ADMIN_FEATURES.billing ? (
         <Link href="/admin/billing" className="rounded-card border-2 border-line bg-white p-5 hover:border-navy">
           <p className="font-sans text-[16px] uppercase tracking-wide text-slate">Card payments owing</p>
@@ -162,6 +178,7 @@ export default async function AdminHomePage() {
       </section>
 
       {/* Launch gates */}
+      {ADMIN_FEATURES.launchGates ? (
       <section className="mt-10">
         <h2 className="text-2xl">Launch gates</h2>
         <p className="mt-1 text-slate">The six numbers the kitchen-table review actually turns on.</p>
@@ -184,6 +201,7 @@ export default async function AdminHomePage() {
           ))}
         </ul>
       </section>
+      ) : null}
     </div>
   );
 }

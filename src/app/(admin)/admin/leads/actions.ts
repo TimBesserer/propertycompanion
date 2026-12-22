@@ -44,36 +44,48 @@ export async function setWaitlistMode(formData: FormData): Promise<void> {
   revalidatePath('/reserve');
 }
 
-const memberFields = z.object({
-  full_name: z.string().trim().min(2).max(120),
-  phone: z.string().trim().min(7).max(40),
+const clientFields = z.object({
+  full_name: z.string().trim().min(2, 'Add the client’s name.').max(120),
+  phone: z.string().trim().min(7, 'Add a phone number.').max(40),
   email: z
     .string()
     .trim()
     .optional()
     .transform((v) => (v ? v : undefined))
-    .refine((v) => v === undefined || z.string().email().safeParse(v).success, 'Invalid email'),
-  address: z.string().trim().min(4).max(300),
+    .refine((v) => v === undefined || z.string().email().safeParse(v).success, 'That email doesn’t look right.'),
+  address: z.string().trim().min(4, 'Add the property address.').max(300),
   area: z.enum(['soo', 'st_joseph']),
   property_type: z.enum(['home', 'cottage']),
-  tier: z.enum(['seasons', 'seasons_plus', 'cottage_watch']),
-  // Cottage Watch hides the picker, so an absent value means Standard.
-  size_band: z.enum(['standard', 'large', 'estate']).default('standard'),
-  monthly_price_dollars: z.coerce.number().min(1).max(2000),
+  // Free form: "weekly visit starting Jan 5", "every two weeks", anything.
+  service_notes: z.string().trim().max(2000).optional(),
 });
 
-const convertSchema = memberFields.extend({ leadId: z.string().uuid() });
-const addClientSchema = memberFields.extend({ status: z.enum(['pending', 'active']).default('active') });
+const convertSchema = clientFields.extend({ leadId: z.string().uuid() });
 
-type MemberInput = z.infer<typeof memberFields>;
-type CreatedMember = { ok: true; propertyId: string } | { ok: false; message: string };
+type ClientInput = z.infer<typeof clientFields>;
+type CreatedClient = { ok: true; propertyId: string } | { ok: false; message: string };
 
-/** Profile (reused when the email is already on file) + property + membership. */
-async function createMemberRecords(
+function readClientFields(formData: FormData) {
+  return {
+    full_name: formData.get('full_name'),
+    phone: formData.get('phone'),
+    email: formData.get('email') ?? undefined,
+    address: formData.get('address'),
+    area: formData.get('area'),
+    property_type: formData.get('property_type'),
+    service_notes: formData.get('service_notes') ?? undefined,
+  };
+}
+
+/**
+ * A client is a person plus a property. No tier, no rate, no membership row:
+ * what gets offered and at what price is still being worked out (2026-12-22),
+ * so that lives in the service notes for now.
+ */
+async function createClientRecords(
   supabase: Awaited<ReturnType<typeof createClient>>,
-  input: MemberInput,
-  status: 'pending' | 'active',
-): Promise<CreatedMember> {
+  input: ClientInput,
+): Promise<CreatedClient> {
   // Reuse a profile if this email is already on file — the auth trigger will
   // adopt the row when they first sign in.
   let profileId: string | null = null;
@@ -109,7 +121,7 @@ async function createMemberRecords(
       city: input.area === 'soo' ? 'Sault Ste. Marie' : null,
       area: input.area,
       type: input.property_type,
-      size_band: input.tier === 'cottage_watch' ? 'standard' : input.size_band,
+      service_notes: input.service_notes || null,
     })
     .select('id')
     .single();
@@ -118,82 +130,37 @@ async function createMemberRecords(
     return { ok: false, message: `Couldn’t create the property: ${propertyError?.message ?? 'unknown'}` };
   }
 
-  const { error: membershipError } = await supabase.from('memberships').insert({
-    property_id: property.id,
-    tier: input.tier,
-    monthly_price_cents: Math.round(input.monthly_price_dollars * 100),
-    status,
-    is_founding: true,
-    ...(status === 'active' ? { started_on: new Date().toISOString().slice(0, 10) } : {}),
-  });
-
-  if (membershipError) {
-    return { ok: false, message: `Couldn’t create the membership: ${membershipError.message}` };
-  }
-
   return { ok: true, propertyId: property.id };
 }
 
-/**
- * Add a client directly, without a lead: someone signed up in person or over
- * the phone. Same records as converting a lead; active by default so visits can
- * be booked straight away. Nothing here touches Stripe.
- */
+/** Add a client directly: someone who signed up in person or over the phone. */
 export async function addClient(_prev: AdminActionState | undefined, formData: FormData): Promise<AdminActionState> {
   await assertStaff();
 
-  const parsed = addClientSchema.safeParse({
-    full_name: formData.get('full_name'),
-    phone: formData.get('phone'),
-    email: formData.get('email') ?? undefined,
-    address: formData.get('address'),
-    area: formData.get('area'),
-    property_type: formData.get('property_type'),
-    tier: formData.get('tier'),
-    size_band: formData.get('size_band') ?? undefined,
-    monthly_price_dollars: formData.get('monthly_price_dollars'),
-    status: formData.get('status') ?? undefined,
-  });
-
+  const parsed = clientFields.safeParse(readClientFields(formData));
   if (!parsed.success) {
     return { ok: false, message: parsed.error.issues[0]?.message ?? 'Please check the details.' };
   }
 
   const supabase = await createClient();
-  const created = await createMemberRecords(supabase, parsed.data, parsed.data.status);
+  const created = await createClientRecords(supabase, parsed.data);
   if (!created.ok) return { ok: false, message: created.message };
 
   revalidatePath('/admin/members');
+  revalidatePath('/admin/visits');
   revalidatePath('/admin');
 
   return { ok: true, message: `${parsed.data.full_name} added at ${parsed.data.address}.` };
 }
 
-/**
- * Lead → member. Creates the profile (phone-only is fine — plenty of our
- * clients have no email), the property, and a **pending** membership at the
- * quoted price. Billing is attached separately in prompt 07; nothing here
- * touches Stripe and nothing charges anybody.
- */
+/** Lead → client. Same records as adding a client by hand, then the lead is marked won. */
 export async function convertLeadToMember(
   _prev: AdminActionState | undefined,
   formData: FormData,
 ): Promise<AdminActionState> {
   await assertStaff();
 
-  const parsed = convertSchema.safeParse({
-    leadId: formData.get('leadId'),
-    full_name: formData.get('full_name'),
-    phone: formData.get('phone'),
-    email: formData.get('email') ?? undefined,
-    address: formData.get('address'),
-    area: formData.get('area'),
-    property_type: formData.get('property_type'),
-    tier: formData.get('tier'),
-    size_band: formData.get('size_band') ?? undefined,
-    monthly_price_dollars: formData.get('monthly_price_dollars'),
-  });
-
+  const parsed = convertSchema.safeParse({ ...readClientFields(formData), leadId: formData.get('leadId') });
   if (!parsed.success) {
     return { ok: false, message: parsed.error.issues[0]?.message ?? 'Please check the details.' };
   }
@@ -201,7 +168,7 @@ export async function convertLeadToMember(
   const input = parsed.data;
   const supabase = await createClient();
 
-  const created = await createMemberRecords(supabase, input, 'pending');
+  const created = await createClientRecords(supabase, input);
   if (!created.ok) return { ok: false, message: created.message };
   const property = { id: created.propertyId };
 
@@ -212,7 +179,8 @@ export async function convertLeadToMember(
 
   revalidatePath('/admin/leads');
   revalidatePath('/admin/members');
+  revalidatePath('/admin/visits');
   revalidatePath('/admin');
 
-  return { ok: true, message: `${input.full_name} is now a pending member at ${input.address}.` };
+  return { ok: true, message: `${input.full_name} is now a client at ${input.address}.` };
 }

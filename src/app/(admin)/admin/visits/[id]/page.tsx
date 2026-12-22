@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireStaff } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
@@ -9,6 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { formatVisitDate, formatVisitTime, visitLabel, visitStatusLabel } from '@/lib/visit-labels';
 import { startVisit, resendVisitReport } from '@/lib/actions/visits';
 import { deleteVisitPhoto } from '@/lib/actions/photos';
+import { ADMIN_FEATURES } from '@/lib/constants';
 import type { VisitType } from '@/types/domain';
 
 export const metadata: Metadata = { title: 'Visit', robots: { index: false } };
@@ -47,7 +49,12 @@ export default async function AdminVisitPage({ params }: { params: Promise<{ id:
 
   return (
     <div className="max-w-3xl">
-      <h1 className="text-3xl">{visitLabel(visit.visit_type)}</h1>
+      <p>
+        <Link href="/admin/visits" className="font-sans font-bold underline underline-offset-4">
+          ← All visits
+        </Link>
+      </p>
+      <h1 className="mt-3 text-3xl">{visitLabel(visit.visit_type)}</h1>
       <p className="mt-2 text-lg">{property?.address}</p>
       <p className="text-slate">
         {visitStatusLabel(visit.status)} ·{' '}
@@ -56,15 +63,16 @@ export default async function AdminVisitPage({ params }: { params: Promise<{ id:
           : formatVisitDate(visit.scheduled_for)}
       </p>
 
-      {property?.driveway_notes || property?.access_notes ? (
+      {property?.service_notes || property?.driveway_notes || property?.access_notes ? (
         <section className="mt-5 rounded-card bg-amber-lt p-5">
           <h2 className="font-sans text-lg font-bold text-navy">Notes for this property</h2>
+          {property.service_notes ? <p className="mt-2 whitespace-pre-line">{property.service_notes}</p> : null}
           {property.driveway_notes ? <p className="mt-2">{property.driveway_notes}</p> : null}
           {property.access_notes ? <p className="mt-2">{property.access_notes}</p> : null}
         </section>
       ) : null}
 
-      {visit.status === 'scheduled' || visit.status === 'dispatched' ? (
+      {ADMIN_FEATURES.dispatch && (visit.status === 'scheduled' || visit.status === 'dispatched') ? (
         <form action={startVisit} className="mt-6">
           <input type="hidden" name="visitId" value={visit.id} />
           <Button type="submit" size="lg" variant="navy" fullWidth>

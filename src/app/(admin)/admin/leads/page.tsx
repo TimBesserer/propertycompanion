@@ -2,10 +2,10 @@ import type { Metadata } from 'next';
 import { requireStaff } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { getSetting } from '@/lib/settings';
-import { serviceLabel, type ServiceValue } from '@/lib/schemas/lead-options';
-import { LAUNCH, TIERS } from '@/lib/constants';
+import { serviceLabel } from '@/lib/schemas/lead-options';
+import { LAUNCH } from '@/lib/constants';
 import { AREA_LABELS, type Area, type LeadStatus } from '@/types/domain';
-import { ConvertLeadForm } from '@/components/admin/ConvertLeadForm';
+import { ClientForm } from '@/components/admin/ClientForm';
 import { Button } from '@/components/ui/Button';
 import { Textarea } from '@/components/ui/Input';
 import { setLeadNotes, setLeadStatus, setWaitlistMode } from './actions';
@@ -22,14 +22,6 @@ const STATUS_STYLES: Record<LeadStatus, string> = {
 };
 
 const STATUSES: LeadStatus[] = ['new', 'contacted', 'quoted', 'won', 'lost'];
-
-function guessTier(serviceInterest: string | null): (typeof TIERS)[number]['id'] {
-  const raw = (serviceInterest ?? '').replace('waitlist:', '');
-  if (raw === 'seasons_plus') return 'seasons_plus';
-  // Property Watch is the `cottage_watch` tier under its customer-facing name.
-  if (raw === 'cottage_watch' || raw === 'property_watch' || raw === 'both') return 'cottage_watch';
-  return 'seasons';
-}
 
 function formatDate(iso: string) {
   return new Intl.DateTimeFormat('en-CA', {
@@ -197,15 +189,15 @@ export default async function AdminLeadsPage() {
                   {/* Convert */}
                   {lead.converted_property_id ? (
                     <p className="mt-6 rounded-card bg-amber-lt p-4 font-sans font-bold text-navy">
-                      Converted — this lead is a member.
+                      Converted. This lead is now a client.
                     </p>
                   ) : (
                     <details className="mt-6 rounded-card border-2 border-amber">
                       <summary className="cursor-pointer p-4 font-sans text-lg font-bold text-navy">
-                        Won — make them a member
+                        Won: make them a client
                       </summary>
                       <div className="border-t border-line p-4">
-                        <ConvertLeadForm
+                        <ClientForm
                           defaults={{
                             leadId: lead.id,
                             fullName: lead.name,
@@ -213,7 +205,6 @@ export default async function AdminLeadsPage() {
                             email: lead.email ?? '',
                             address: lead.address ?? '',
                             area: (lead.area as Area | null) ?? 'soo',
-                            tier: guessTier(lead.service_interest as ServiceValue | null),
                           }}
                         />
                       </div>

@@ -10,7 +10,7 @@ export const VISIT_TYPE_LABELS: Record<VisitType, string> = {
   leaf_cleanup: 'Leaf cleanup',
   eavestrough: 'Eavestroughs cleaned',
   snow: 'Snow cleared',
-  cottage_check: 'Cottage check',
+  cottage_check: 'Property Watch',
   handyman: 'Handyman visit',
   junk: 'Junk removal',
   christmas_lights: 'Christmas lights',
@@ -24,12 +24,25 @@ export const VISIT_TYPE_SUMMARIES: Record<VisitType, string> = {
   leaf_cleanup: 'Leaves cleared and hauled away',
   eavestrough: 'Eavestroughs cleaned out and downspouts flushed',
   snow: 'Snow cleared — driveway, ridge, front walk salted',
-  cottage_check: 'Cottage checked — security, heat, sump, leaks',
+  cottage_check: 'Property checked: security, heat, sump, leaks',
   handyman: 'Handyman job done',
   junk: 'Junk removed and disposed of',
   christmas_lights: 'Christmas lights looked after',
   other: 'Visit completed',
 };
+
+/** The jobs offered when logging a visit, in the order staff reach for them. */
+export const VISIT_JOB_OPTIONS: { value: VisitType; label: string }[] = [
+  { value: 'cottage_check', label: 'Property Watch' },
+  { value: 'mow', label: 'Lawn cut' },
+  { value: 'leaf_cleanup', label: 'Spring or leaf cleanup' },
+  { value: 'snow', label: 'Snow clearing' },
+  { value: 'eavestrough', label: 'Eavestroughs' },
+  { value: 'handyman', label: 'Handyman job' },
+  { value: 'junk', label: 'Junk removal' },
+  { value: 'christmas_lights', label: 'Christmas lights' },
+  { value: 'other', label: 'Something else' },
+];
 
 export function visitLabel(type: string): string {
   return VISIT_TYPE_LABELS[type as VisitType] ?? VISIT_TYPE_LABELS.other;

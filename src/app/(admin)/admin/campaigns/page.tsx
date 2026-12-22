@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import { requireStaff } from '@/lib/auth';
+import { ADMIN_FEATURES } from '@/lib/constants';
 import { createClient } from '@/lib/supabase/server';
 import { getCampaignCandidates } from '@/lib/notifications/campaigns';
 import { CAMPAIGNS, type CampaignId } from '@/lib/notifications/messages';
@@ -17,6 +19,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function CampaignsPage({ searchParams }: { searchParams: Promise<{ log?: string }> }) {
   await requireStaff();
+  if (!ADMIN_FEATURES.campaigns) redirect('/admin');
   const { log } = await searchParams;
   const supabase = await createClient();
 

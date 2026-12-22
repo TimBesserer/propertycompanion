@@ -1,15 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { requireStaff } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { NewDispatchForm } from '@/components/admin/NewDispatchForm';
-import { LAUNCH } from '@/lib/constants';
+import { ADMIN_FEATURES, LAUNCH } from '@/lib/constants';
 
 export const metadata: Metadata = { title: 'Dispatch', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 export default async function DispatchPage() {
   await requireStaff();
+  if (!ADMIN_FEATURES.dispatch) redirect('/admin');
   const supabase = await createClient();
 
   const { data: events } = await supabase

@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import { requireStaff } from '@/lib/auth';
+import { ADMIN_FEATURES } from '@/lib/constants';
 import { createClient } from '@/lib/supabase/server';
 import { AddOnForm } from '@/components/admin/AddOnForm';
 import { InvoiceAddOnButton } from '@/components/admin/InvoiceAddOnButton';
@@ -22,6 +24,7 @@ const WEEKLY_JUNK_RUNS = 2;
 
 export default async function AddOnsPage() {
   await requireStaff();
+  if (!ADMIN_FEATURES.addOns) redirect('/admin');
   const supabase = await createClient();
 
   const weekAgo = new Date();

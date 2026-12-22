@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { requireStaff } from '@/lib/auth';
+import { ADMIN_FEATURES } from '@/lib/constants';
 import { createClient } from '@/lib/supabase/server';
 import { Button } from '@/components/ui/Button';
 import { closeDispatch } from '@/lib/actions/dispatch';
@@ -17,6 +18,7 @@ export const dynamic = 'force-dynamic';
  */
 export default async function DispatchRoutePage({ params }: { params: Promise<{ id: string }> }) {
   await requireStaff();
+  if (!ADMIN_FEATURES.dispatch) redirect('/admin');
   const { id } = await params;
 
   const supabase = await createClient();

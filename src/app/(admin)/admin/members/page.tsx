@@ -2,60 +2,59 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { requireStaff } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
-import { formatMonthly } from '@/lib/money';
-import { ADMIN_FEATURES, getTier, type TierId } from '@/lib/constants';
-import { ConvertLeadForm } from '@/components/admin/ConvertLeadForm';
-import { AREA_LABELS, type Area, type MembershipStatus } from '@/types/domain';
+import { ClientForm } from '@/components/admin/ClientForm';
+import { formatVisitDateShort, visitLabel } from '@/lib/visit-labels';
+import { AREA_LABELS, type Area } from '@/types/domain';
 
-export const metadata: Metadata = { title: 'Members', robots: { index: false } };
+export const metadata: Metadata = { title: 'Clients', robots: { index: false } };
 export const dynamic = 'force-dynamic';
-
-const STATUS_STYLES: Record<MembershipStatus, string> = {
-  pending: 'bg-amber-deep text-white',
-  active: 'bg-[#1f6b3f] text-white',
-  paused: 'bg-line text-ink',
-  cancelled: 'bg-line text-slate',
-};
 
 export default async function AdminMembersPage() {
   await requireStaff();
   const supabase = await createClient();
 
-  const [{ data: properties }, { data: memberships }, { data: profiles }] = await Promise.all([
-    supabase.from('properties').select('*').order('route_order', { ascending: true, nullsFirst: false }),
-    supabase.from('memberships').select('*'),
-    supabase.from('profiles').select('*').eq('role', 'client'),
+  const [{ data: properties }, { data: profiles }, { data: visits }] = await Promise.all([
+    supabase.from('properties').select('*').order('address', { ascending: true }),
+    supabase.from('profiles').select('id, full_name, phone'),
+    supabase
+      .from('visits')
+      .select('property_id, visit_type, scheduled_for, status')
+      .eq('status', 'done')
+      .order('scheduled_for', { ascending: false })
+      .limit(500),
   ]);
 
-  const membershipByProperty = new Map((memberships ?? []).map((m) => [m.property_id, m]));
   const profileById = new Map((profiles ?? []).map((p) => [p.id, p]));
+
+  // Newest finished visit per property: the list is already newest first.
+  const lastVisit = new Map<string, { visit_type: string; scheduled_for: string | null }>();
+  for (const visit of visits ?? []) {
+    if (!lastVisit.has(visit.property_id)) lastVisit.set(visit.property_id, visit);
+  }
+
+  const count = (properties ?? []).length;
 
   return (
     <div>
-      <h1 className="text-3xl">Members</h1>
+      <h1 className="text-3xl">Clients</h1>
       <p className="mt-2 text-slate">
-        {(properties ?? []).length} propert{(properties ?? []).length === 1 ? 'y' : 'ies'} on the books. Listed in route
-        order.
+        {count} propert{count === 1 ? 'y' : 'ies'} on the books.
       </p>
 
-      <details className="mt-6 rounded-card border-2 border-navy bg-white p-5">
+      <details className="mt-6 rounded-card border-2 border-navy bg-white p-5" open={count === 0}>
         <summary className="cursor-pointer font-sans text-xl font-bold text-navy">Add a client</summary>
         <p className="mt-3 text-slate">
-          For someone who signed up in person or by phone. Requests from the website show up under Leads instead.
+          For someone who signed up in person or by phone. Requests from the website show up under Leads.
         </p>
         <div className="mt-4">
-          <ConvertLeadForm
-            defaults={{ fullName: '', phone: '', email: '', address: '', area: 'soo', tier: 'cottage_watch' }}
-          />
+          <ClientForm defaults={{ fullName: '', phone: '', email: '', address: '', area: 'soo' }} />
         </div>
       </details>
 
       <ul className="mt-6 space-y-3">
         {(properties ?? []).map((property) => {
-          const membership = membershipByProperty.get(property.id);
           const owner = profileById.get(property.owner_id);
-          const tier = membership ? getTier(membership.tier as TierId) : null;
-          const status = (membership?.status ?? 'pending') as MembershipStatus;
+          const last = lastVisit.get(property.id);
 
           return (
             <li key={property.id}>
@@ -65,54 +64,27 @@ export default async function AdminMembersPage() {
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-3">
                   <div>
-                    <p className="font-sans text-xl font-bold text-navy">
-                      {property.route_order ? `${property.route_order}. ` : ''}
-                      {property.address}
-                    </p>
+                    <p className="font-sans text-xl font-bold text-navy">{owner?.full_name ?? 'No name on file'}</p>
+                    <p>{property.address}</p>
                     <p className="text-slate">
-                      {owner?.full_name ?? 'No owner on file'} · {AREA_LABELS[property.area as Area]} ·{' '}
-                      {property.type === 'cottage' ? 'Cottage' : 'Home'}
+                      {AREA_LABELS[property.area as Area]} · {property.type === 'cottage' ? 'Cottage' : 'Home'}
+                      {owner?.phone ? ` · ${owner.phone}` : ''}
                     </p>
                   </div>
-                  <div className="text-right">
-                    <span
-                      className={`rounded-full px-3 py-1 font-sans text-[15px] font-bold uppercase ${STATUS_STYLES[status]}`}
-                    >
-                      {status}
-                    </span>
-                    {tier && membership ? (
-                      <p className="mt-1 font-sans font-bold text-navy">
-                        {tier.name} · {formatMonthly(membership.monthly_price_cents)}
-                      </p>
-                    ) : (
-                      <p className="mt-1 text-slate">No membership</p>
-                    )}
-                    {ADMIN_FEATURES.billing ? (
-                      <p className="text-slate">
-                        {membership?.billing_method === 'card'
-                          ? 'Card'
-                          : membership?.billing_method === 'etransfer'
-                            ? 'E-transfer'
-                            : 'No billing set up'}
-                      </p>
-                    ) : null}
-                  </div>
+                  <p className="text-right text-slate">
+                    {last
+                      ? `Last visit ${formatVisitDateShort(last.scheduled_for)} · ${visitLabel(last.visit_type)}`
+                      : 'No visits yet'}
+                  </p>
                 </div>
+                {property.service_notes ? (
+                  <p className="mt-3 whitespace-pre-line rounded-card bg-amber-lt p-3">{property.service_notes}</p>
+                ) : null}
               </Link>
             </li>
           );
         })}
       </ul>
-
-      {(properties ?? []).length === 0 ? (
-        <p className="mt-6 rounded-card border border-line bg-white p-6">
-          Nobody yet. Add a client above, or convert a request from{' '}
-          <Link href="/admin/leads" className="underline">
-            the leads queue
-          </Link>
-          .
-        </p>
-      ) : null}
     </div>
   );
 }

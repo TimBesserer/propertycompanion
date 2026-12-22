@@ -362,11 +362,25 @@ export const COPY = {
 export const HELP_LINE = `Rather talk to a person? Call or text ${BUSINESS.phone}, ${BUSINESS.hours}.`;
 
 /**
- * Staff-area switches. Billing is off (2026-12-20): money is tracked in the
- * spreadsheet until there are enough customers to justify it here. Flip to
- * true to bring back the Billing tab, the /admin/billing page and the
- * "Card payments owing" card. The billing code itself is untouched.
+ * Staff-area switches (2026-12-22). The staff area was cut back to the basics
+ * while the business works out what it offers: add a client, keep a work log
+ * of visits with photos and notes, and read the leads from the website.
+ * Everything below is built and still in the repo; flip a switch to true to
+ * bring that part back.
  */
 export const ADMIN_FEATURES = {
+  /** Billing tab, /admin/billing, invoices and card setup on the client page. */
   billing: false,
+  /** Storm dispatch: the Dispatch tab, route pages and the Start step on a visit. */
+  dispatch: false,
+  /** The separate Add-ons tab. Handyman, junk and the like are logged as visits. */
+  addOns: false,
+  /** SMS campaigns and the replies inbox. */
+  campaigns: false,
+  /** Tiers, monthly rates, size bands and membership status. */
+  memberships: false,
+  /** Plow route order on the client page. */
+  routeOrder: false,
+  /** The launch-gates scoreboard on the Today page. */
+  launchGates: false,
 } as const;

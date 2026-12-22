@@ -34,13 +34,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <AdminNav
           items={[
             { href: '/admin', label: 'Today' },
-            { href: '/admin/dispatch', label: 'Dispatch' },
             { href: '/admin/visits', label: 'Visits' },
-            { href: '/admin/members', label: 'Members' },
+            { href: '/admin/members', label: 'Clients' },
             { href: '/admin/leads', label: 'Leads', badge: newLeads ?? 0 },
+            ...(ADMIN_FEATURES.dispatch ? [{ href: '/admin/dispatch', label: 'Dispatch' }] : []),
             ...(ADMIN_FEATURES.billing ? [{ href: '/admin/billing', label: 'Billing' }] : []),
-            { href: '/admin/add-ons', label: 'Add-ons' },
-            { href: '/admin/campaigns', label: 'Campaigns' },
+            ...(ADMIN_FEATURES.addOns ? [{ href: '/admin/add-ons', label: 'Add-ons' }] : []),
+            ...(ADMIN_FEATURES.campaigns ? [{ href: '/admin/campaigns', label: 'Campaigns' }] : []),
           ]}
         />
       </header>

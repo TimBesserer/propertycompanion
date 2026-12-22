@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireStaff } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
-import { Button } from '@/components/ui/Button';
+import { Button, ButtonLink } from '@/components/ui/Button';
 import { Input, Select, Textarea } from '@/components/ui/Input';
 import { Label } from '@/components/ui/Label';
 import { AttachBilling } from '@/components/admin/AttachBilling';
@@ -16,7 +16,7 @@ import { formatVisitDate, visitLabel, visitStatusLabel } from '@/lib/visit-label
 import { ADMIN_FEATURES, getSizeBand, TIERS, type SizeBandId } from '@/lib/constants';
 import { AREA_LABELS, type Area } from '@/types/domain';
 
-export const metadata: Metadata = { title: 'Member', robots: { index: false } };
+export const metadata: Metadata = { title: 'Client', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 export default async function AdminMemberPage({ params }: { params: Promise<{ id: string }> }) {
@@ -50,7 +50,7 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
     <div className="max-w-3xl">
       <p>
         <Link href="/admin/members" className="font-sans font-bold underline underline-offset-4">
-          ← All members
+          ← All clients
         </Link>
       </p>
 
@@ -94,7 +94,14 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
         </div>
       </section>
 
+      <div className="mt-6">
+        <ButtonLink href={`/admin/visits?property=${property.id}`} size="lg" fullWidth>
+          Add a visit for this client
+        </ButtonLink>
+      </div>
+
       {/* Route order */}
+      {ADMIN_FEATURES.routeOrder ? (
       <section className="mt-6 rounded-card border border-line bg-white p-5">
         <h2 className="text-2xl">Route order</h2>
         <p className="mt-1 text-slate">The plow sequence. Lower numbers get cleared first.</p>
@@ -117,12 +124,22 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
           </Button>
         </form>
       </section>
+      ) : null}
 
-      {/* Property notes */}
+      {/* Notes */}
       <section className="mt-6 rounded-card border border-line bg-white p-5">
-        <h2 className="text-2xl">Property notes</h2>
+        <h2 className="text-2xl">Notes</h2>
         <form action={updatePropertyNotes} className="mt-3 space-y-4">
           <input type="hidden" name="propertyId" value={property.id} />
+          <div>
+            <Label
+              htmlFor="service_notes"
+              hint="The arrangement, in your own words. For example: weekly visit starting Jan 5, or every two weeks."
+            >
+              Service notes
+            </Label>
+            <Textarea id="service_notes" name="service_notes" defaultValue={property.service_notes ?? ''} className="mt-1" />
+          </div>
           <div>
             <Label htmlFor="driveway_notes">Driveway</Label>
             <Textarea id="driveway_notes" name="driveway_notes" defaultValue={property.driveway_notes ?? ''} className="mt-1" />
@@ -140,6 +157,7 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
           </Button>
         </form>
 
+        {ADMIN_FEATURES.memberships ? (
         <div className="mt-6 border-t border-line pt-5">
           <p className="font-sans text-lg">
             Size band: <strong className="text-navy">{band.label}</strong>
@@ -149,9 +167,11 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
             <SizeBandForm propertyId={property.id} current={band.id} />
           </div>
         </div>
+        ) : null}
       </section>
 
       {/* Membership */}
+      {ADMIN_FEATURES.memberships ? (
       <section className="mt-6 rounded-card border border-line bg-white p-5">
         <h2 className="text-2xl">Membership</h2>
         {membership ? (
@@ -224,6 +244,7 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
           <p className="mt-3">No membership on this property yet.</p>
         )}
       </section>
+      ) : null}
 
       {/* Family */}
       <section className="mt-6 rounded-card border border-line bg-white p-5">
@@ -282,6 +303,7 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
       ) : null}
 
       {/* Add-ons */}
+      {ADMIN_FEATURES.addOns ? (
       <section className="mt-6">
         <h2 className="text-2xl">Add-on jobs</h2>
         <ul className="mt-3 space-y-2">
@@ -304,6 +326,7 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
           ) : null}
         </ul>
       </section>
+      ) : null}
     </div>
   );
 }
