@@ -44,8 +44,7 @@ export async function setWaitlistMode(formData: FormData): Promise<void> {
   revalidatePath('/reserve');
 }
 
-const convertSchema = z.object({
-  leadId: z.string().uuid(),
+const memberFields = z.object({
   full_name: z.string().trim().min(2).max(120),
   phone: z.string().trim().min(7).max(40),
   email: z
@@ -63,38 +62,18 @@ const convertSchema = z.object({
   monthly_price_dollars: z.coerce.number().min(1).max(2000),
 });
 
-/**
- * Lead → member. Creates the profile (phone-only is fine — plenty of our
- * clients have no email), the property, and a **pending** membership at the
- * quoted price. Billing is attached separately in prompt 07; nothing here
- * touches Stripe and nothing charges anybody.
- */
-export async function convertLeadToMember(
-  _prev: AdminActionState | undefined,
-  formData: FormData,
-): Promise<AdminActionState> {
-  await assertStaff();
+const convertSchema = memberFields.extend({ leadId: z.string().uuid() });
+const addClientSchema = memberFields.extend({ status: z.enum(['pending', 'active']).default('active') });
 
-  const parsed = convertSchema.safeParse({
-    leadId: formData.get('leadId'),
-    full_name: formData.get('full_name'),
-    phone: formData.get('phone'),
-    email: formData.get('email') ?? undefined,
-    address: formData.get('address'),
-    area: formData.get('area'),
-    property_type: formData.get('property_type'),
-    tier: formData.get('tier'),
-    size_band: formData.get('size_band') ?? undefined,
-    monthly_price_dollars: formData.get('monthly_price_dollars'),
-  });
+type MemberInput = z.infer<typeof memberFields>;
+type CreatedMember = { ok: true; propertyId: string } | { ok: false; message: string };
 
-  if (!parsed.success) {
-    return { ok: false, message: parsed.error.issues[0]?.message ?? 'Please check the details.' };
-  }
-
-  const input = parsed.data;
-  const supabase = await createClient();
-
+/** Profile (reused when the email is already on file) + property + membership. */
+async function createMemberRecords(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  input: MemberInput,
+  status: 'pending' | 'active',
+): Promise<CreatedMember> {
   // Reuse a profile if this email is already on file — the auth trigger will
   // adopt the row when they first sign in.
   let profileId: string | null = null;
@@ -143,13 +122,88 @@ export async function convertLeadToMember(
     property_id: property.id,
     tier: input.tier,
     monthly_price_cents: Math.round(input.monthly_price_dollars * 100),
-    status: 'pending',
+    status,
     is_founding: true,
+    ...(status === 'active' ? { started_on: new Date().toISOString().slice(0, 10) } : {}),
   });
 
   if (membershipError) {
     return { ok: false, message: `Couldn’t create the membership: ${membershipError.message}` };
   }
+
+  return { ok: true, propertyId: property.id };
+}
+
+/**
+ * Add a client directly, without a lead: someone signed up in person or over
+ * the phone. Same records as converting a lead; active by default so visits can
+ * be booked straight away. Nothing here touches Stripe.
+ */
+export async function addClient(_prev: AdminActionState | undefined, formData: FormData): Promise<AdminActionState> {
+  await assertStaff();
+
+  const parsed = addClientSchema.safeParse({
+    full_name: formData.get('full_name'),
+    phone: formData.get('phone'),
+    email: formData.get('email') ?? undefined,
+    address: formData.get('address'),
+    area: formData.get('area'),
+    property_type: formData.get('property_type'),
+    tier: formData.get('tier'),
+    size_band: formData.get('size_band') ?? undefined,
+    monthly_price_dollars: formData.get('monthly_price_dollars'),
+    status: formData.get('status') ?? undefined,
+  });
+
+  if (!parsed.success) {
+    return { ok: false, message: parsed.error.issues[0]?.message ?? 'Please check the details.' };
+  }
+
+  const supabase = await createClient();
+  const created = await createMemberRecords(supabase, parsed.data, parsed.data.status);
+  if (!created.ok) return { ok: false, message: created.message };
+
+  revalidatePath('/admin/members');
+  revalidatePath('/admin');
+
+  return { ok: true, message: `${parsed.data.full_name} added at ${parsed.data.address}.` };
+}
+
+/**
+ * Lead → member. Creates the profile (phone-only is fine — plenty of our
+ * clients have no email), the property, and a **pending** membership at the
+ * quoted price. Billing is attached separately in prompt 07; nothing here
+ * touches Stripe and nothing charges anybody.
+ */
+export async function convertLeadToMember(
+  _prev: AdminActionState | undefined,
+  formData: FormData,
+): Promise<AdminActionState> {
+  await assertStaff();
+
+  const parsed = convertSchema.safeParse({
+    leadId: formData.get('leadId'),
+    full_name: formData.get('full_name'),
+    phone: formData.get('phone'),
+    email: formData.get('email') ?? undefined,
+    address: formData.get('address'),
+    area: formData.get('area'),
+    property_type: formData.get('property_type'),
+    tier: formData.get('tier'),
+    size_band: formData.get('size_band') ?? undefined,
+    monthly_price_dollars: formData.get('monthly_price_dollars'),
+  });
+
+  if (!parsed.success) {
+    return { ok: false, message: parsed.error.issues[0]?.message ?? 'Please check the details.' };
+  }
+
+  const input = parsed.data;
+  const supabase = await createClient();
+
+  const created = await createMemberRecords(supabase, input, 'pending');
+  if (!created.ok) return { ok: false, message: created.message };
+  const property = { id: created.propertyId };
 
   await supabase
     .from('leads')

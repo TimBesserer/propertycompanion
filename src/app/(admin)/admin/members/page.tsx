@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { requireStaff } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { formatMonthly } from '@/lib/money';
-import { getTier, type TierId } from '@/lib/constants';
+import { ADMIN_FEATURES, getTier, type TierId } from '@/lib/constants';
+import { ConvertLeadForm } from '@/components/admin/ConvertLeadForm';
 import { AREA_LABELS, type Area, type MembershipStatus } from '@/types/domain';
 
 export const metadata: Metadata = { title: 'Members', robots: { index: false } };
@@ -36,6 +37,18 @@ export default async function AdminMembersPage() {
         {(properties ?? []).length} propert{(properties ?? []).length === 1 ? 'y' : 'ies'} on the books. Listed in route
         order.
       </p>
+
+      <details className="mt-6 rounded-card border-2 border-navy bg-white p-5">
+        <summary className="cursor-pointer font-sans text-xl font-bold text-navy">Add a client</summary>
+        <p className="mt-3 text-slate">
+          For someone who signed up in person or by phone. Requests from the website show up under Leads instead.
+        </p>
+        <div className="mt-4">
+          <ConvertLeadForm
+            defaults={{ fullName: '', phone: '', email: '', address: '', area: 'soo', tier: 'cottage_watch' }}
+          />
+        </div>
+      </details>
 
       <ul className="mt-6 space-y-3">
         {(properties ?? []).map((property) => {
@@ -74,13 +87,15 @@ export default async function AdminMembersPage() {
                     ) : (
                       <p className="mt-1 text-slate">No membership</p>
                     )}
-                    <p className="text-slate">
-                      {membership?.billing_method === 'card'
-                        ? 'Card'
-                        : membership?.billing_method === 'etransfer'
-                          ? 'E-transfer'
-                          : 'No billing set up'}
-                    </p>
+                    {ADMIN_FEATURES.billing ? (
+                      <p className="text-slate">
+                        {membership?.billing_method === 'card'
+                          ? 'Card'
+                          : membership?.billing_method === 'etransfer'
+                            ? 'E-transfer'
+                            : 'No billing set up'}
+                      </p>
+                    ) : null}
                   </div>
                 </div>
               </Link>
@@ -91,7 +106,7 @@ export default async function AdminMembersPage() {
 
       {(properties ?? []).length === 0 ? (
         <p className="mt-6 rounded-card border border-line bg-white p-6">
-          Nobody yet. Convert a lead from{' '}
+          Nobody yet. Add a client above, or convert a request from{' '}
           <Link href="/admin/leads" className="underline">
             the leads queue
           </Link>

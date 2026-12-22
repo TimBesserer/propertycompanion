@@ -13,7 +13,7 @@ import { setRouteOrder } from '@/lib/actions/dispatch';
 import { resendSetupLink } from '@/lib/actions/billing';
 import { formatCents, formatCentsShort, formatMonthly } from '@/lib/money';
 import { formatVisitDate, visitLabel, visitStatusLabel } from '@/lib/visit-labels';
-import { getSizeBand, TIERS, type SizeBandId } from '@/lib/constants';
+import { ADMIN_FEATURES, getSizeBand, TIERS, type SizeBandId } from '@/lib/constants';
 import { AREA_LABELS, type Area } from '@/types/domain';
 
 export const metadata: Metadata = { title: 'Member', robots: { index: false } };
@@ -203,6 +203,7 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
               Currently {formatMonthly(membership.monthly_price_cents)}.
             </p>
 
+            {ADMIN_FEATURES.billing ? (
             <div className="mt-5 border-t border-line pt-5">
               <h3 className="text-xl">Billing</h3>
               <div className="mt-3">
@@ -217,6 +218,7 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
                 </form>
               ) : null}
             </div>
+            ) : null}
           </>
         ) : (
           <p className="mt-3">No membership on this property yet.</p>
@@ -262,6 +264,7 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
       </section>
 
       {/* Invoices */}
+      {ADMIN_FEATURES.billing ? (
       <section className="mt-6">
         <h2 className="text-2xl">Invoices</h2>
         <ul className="mt-3 space-y-2">
@@ -276,6 +279,7 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
           {(invoices ?? []).length === 0 ? <li className="text-slate">Nothing invoiced yet.</li> : null}
         </ul>
       </section>
+      ) : null}
 
       {/* Add-ons */}
       <section className="mt-6">

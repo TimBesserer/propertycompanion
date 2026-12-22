@@ -19,11 +19,14 @@ export function normaliseEmail(email: string): string {
 export async function findStaffListing(email: string | null | undefined): Promise<StaffListing | null> {
   if (!email) return null;
   const db = createAdminClient();
-  const { data } = await db
+  const { data, error } = await db
     .from('staff_allowlist')
     .select('email, full_name')
     .eq('email', normaliseEmail(email))
     .maybeSingle();
+  // A failed lookup looks the same to the visitor as "not on the list", so it
+  // has to be loud in the logs.
+  if (error) console.error('[staff] allowlist lookup failed', error.message);
   return data ?? null;
 }
 
@@ -49,9 +52,12 @@ export async function prepareStaffAccount(listing: StaffListing): Promise<void> 
   if (!createError) return;
 
   // Already registered. Find the account by its sign-in email.
-  const { data: list } = await db.auth.admin.listUsers({ perPage: 1000 });
+  const { data: list, error: listError } = await db.auth.admin.listUsers({ perPage: 1000 });
   const user = list?.users.find((u) => u.email?.toLowerCase() === listing.email);
-  if (!user) return;
+  if (!user) {
+    console.error('[staff] could not create or find the account', createError.message, listError?.message ?? '');
+    return;
+  }
 
   const { data: profile } = await db.from('profiles').select('role').eq('user_id', user.id).maybeSingle();
   if (profile?.role === 'staff') return;
